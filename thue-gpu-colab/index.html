@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Q5FQGBV5X2"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-Q5FQGBV5X2');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thuê GPU Google Colab cho đội AI vẽ ảnh, làm video: chuẩn bị, cài đặt, kết quả — Lazy AI Guide</title>
+<meta name="description" content="Hướng dẫn thuê GPU Colab chạy mô hình mở MiniMax-H3 qua ComfyUI để vẽ ảnh và làm video có tiếng: chuẩn bị, từng bước cài, thời gian chạy thật.">
+<meta property="og:title" content="Thuê GPU Google Colab cho đội AI vẽ ảnh, làm video: chuẩn bị, cài đặt, kết quả">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Theme Gumroad cho bài viết: nền nóng đặc, viền đen dày, bóng cứng */
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background-color:#ff90e8;background-image:none;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#000;line-height:1.65;max-width:100%;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+a{color:#000;font-weight:600}
+img{max-width:100%;height:auto}
+.nav{background:#fff;border-bottom:2px solid #000;padding:12px max(20px,calc((100% - 860px)/2 + 20px));display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:10}
+.nav a{color:#000;text-decoration:none;font-size:14px;font-weight:600;padding:4px 10px;border:2px solid transparent;border-radius:4px}
+.nav a:hover{border-color:#000;background:#ff90e8}.nav .brand{color:#000;font-weight:800;font-size:16px;padding-left:0;border-left:0;margin-right:auto}
+.hero{background-color:#ffe600;background-image:none;color:#000;padding:56px 24px 48px;text-align:center;border-bottom:2px solid #000}
+.hero h1{font-size:clamp(36px,5vw,64px);font-weight:800;line-height:1.1;letter-spacing:-.02em;max-width:960px;margin:0 auto 16px;color:#000}
+.hero p{color:#000;max-width:680px;margin:0 auto;font-size:17px}
+.pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.pill{background:#fff;color:#000;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:4px 12px;font-size:14px;font-weight:600}
+main{max-width:860px;width:100%;margin:0 auto;padding:40px 20px 80px}
+h2{font-size:clamp(32px,3.5vw,48px);font-weight:800;line-height:1.15;letter-spacing:-.01em;margin:48px 0 14px;color:#000}
+h1,h2,h3{text-wrap:balance}
+h3{font-size:20px;font-weight:800;margin:28px 0 8px;color:#000}
+p,li{font-size:16px}ul,ol{padding-left:22px;margin:8px 0}li{margin:5px 0}
+p{margin:8px 0}
+.box{background:#fff;color:#000;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:18px 20px;margin:20px 0}
+.note{background:#fff3b0}.ok{background:#c9f5d3}.warn{background:#ffc9d1}
+.diagram{font-family:ui-monospace,Menlo,monospace;font-size:14px;white-space:pre;overflow-x:auto;max-width:100%;background:#fff;color:#000;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:18px}
+code{font-family:ui-monospace,Menlo,monospace;background:#fff;color:#000;border:1px solid #000;border-radius:4px;padding:0 4px;font-size:14px}
+pre{background:#fff;color:#000;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:16px;overflow-x:auto;max-width:100%;font-size:13.5px;line-height:1.5;margin:12px 0}
+pre code{background:none;border:0;padding:0;color:inherit}
+table{width:100%;max-width:100%;border-collapse:collapse;margin:16px 0;font-size:15px;background:#fff;color:#000;border:2px solid #000;border-radius:0;box-shadow:4px 4px 0px #000}
+th,td{border:1px solid #000;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}th{background:#ff90e8;font-weight:800}
+.tag{display:inline-block;font-size:12px;font-weight:800;border:2px solid #000;border-radius:4px;padding:1px 6px;white-space:nowrap;color:#000}
+.nguoi{background:#ff90e8;color:#000}.tudong{background:#90d8ff;color:#000}
+figure{margin:20px 0}figure img{display:block;width:100%;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000}
+figcaption{font-size:14px;color:#222;margin-top:10px}
+.cta{display:inline-block;background:#ff6b81;color:#000;text-decoration:none;font-weight:700;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:12px 20px;margin:6px 10px 6px 0;transition:transform .15s,box-shadow .15s}
+.cta:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0px #000}
+.cta:active{transform:translate(2px,2px);box-shadow:2px 2px 0px #000}
+.cta.alt{background:#fff;color:#000}
+.small{font-size:14px;color:#222}
+footer{text-align:center;color:#000;font-size:14px;font-weight:600;padding:30px;background:#fff;border-top:2px solid #000}
+@media (max-width:600px){
+.nav{padding:10px 16px;gap:4px 4px}
+.nav a{padding:2px 6px}
+.nav .brand{flex-basis:100%;margin-right:0}
+.nav .brand+a{margin-left:-8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.hero{padding:40px 16px 36px}
+main{padding:28px 16px 64px}
+th,td{padding:8px;font-size:14px}
+.tag{white-space:normal}
+}
+</style>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../">Lazy AI Guide</a><a href="../#guides">Guides</a><a href="../doi-ai-50k/">Đội AI 50k</a></nav>
+<header class="hero">
+  <h1>Thuê GPU Google Colab cho đội AI vẽ ảnh, làm video: chuẩn bị, cài đặt, kết quả</h1>
+  <p>Hướng dẫn thuê GPU Colab chạy mô hình mở MiniMax-H3 qua ComfyUI để vẽ ảnh và làm video có tiếng: chuẩn bị, từng bước cài, thời gian chạy thật.</p>
+  <div class="pills"><span class="pill">GPU Colab, Vẽ ảnh AI, Làm video AI</span></div>
+</header>
+<main>
+<p>Chúng mình hay cần vẽ ảnh minh họa và làm vài đoạn video ngắn, mà máy tính văn phòng không có card đồ họa đủ mạnh. Cách chúng mình chọn là thuê tạm một máy có GPU của Google Colab, chạy một mô hình mã nguồn mở, lấy ảnh và video về rồi tắt máy. Bài này ghi lại đúng cách làm đó, từ chuẩn bị, cài đặt đến kết quả đo thật, để các bạn tự làm được trong một notebook Colab.</p>
+
+<h2>1. Bài này làm được gì</h2>
+<p>Làm xong các bước dưới đây, các bạn có thể gõ một câu mô tả bằng tiếng Anh và nhận về ảnh, hoặc nhận về một đoạn video ngắn có cả tiếng. Tất cả ảnh dưới đây do mô hình MiniMax-H3 tạo ra trên máy Colab của chúng mình, không chỉnh sửa gì ngoài việc nén lại cho nhẹ.</p>
+
+<figure><img src="anh/anh-pho-co-hoi-an.jpg" alt="Ảnh phố cổ lên đèn lồng lúc chiều tối, mặt đường đá ướt phản chiếu ánh đèn, một người mặc áo dài trắng đứng cạnh xe đạp" loading="lazy"><figcaption>Ảnh tạo từ một câu mô tả phố cổ lúc chiều tối. Kích thước 1344x768.</figcaption></figure>
+
+<figure><img src="anh/khung-video-2s5.jpg" alt="Khung hình giữa video: góc quay từ trên cao xuống vịnh có nhiều đảo đá vôi, một chiếc thuyền buồm đỏ để lại vệt sóng" loading="lazy"><figcaption>Một khung hình lấy từ video 5 giây tạo từ chữ, có kèm luồng tiếng.</figcaption></figure>
+
+<h2>2. Cần chuẩn bị gì</h2>
+<ul>
+<li><strong>Tài khoản Google có gói Colab trả phí.</strong> Gói này cho các bạn một lượng đơn vị tính (compute unit, hay gọi tắt là CCU) mỗi tháng. GPU mạnh tốn nhiều đơn vị mỗi giờ hơn GPU nhẹ, nên các bạn nên xem số dư trước khi chạy và không để máy chạy rảnh.</li>
+<li><strong>Một máy tính có trình duyệt.</strong> Mọi thứ chạy trên máy Colab, máy của các bạn chỉ cần mở notebook và tải kết quả về.</li>
+<li><strong>Một notebook Colab mới.</strong> Vào Colab, tạo notebook, chọn Runtime, Change runtime type rồi chọn GPU.</li>
+<li><strong>Mô hình mở và công cụ chạy nó.</strong> Chúng mình dùng MiniMax-H3-Image để vẽ ảnh, MiniMax-H3 để làm video có tiếng, cả hai chạy qua ComfyUI. Ta dùng bản đã nén kiểu int8 (tên file có <code>int8_convrot</code>) vì nhẹ hơn mà vẫn đủ nét.</li>
+<li><strong>Đọc giấy phép của mô hình.</strong> Giấy phép MiniMax-H3 có giới hạn về lãnh thổ sử dụng. Các bạn đọc kỹ trên trang mô hình trước khi dùng cho sản phẩm thật.</li>
+</ul>
+
+<h3>Chọn GPU nào, vì sao</h3>
+<table>
+<tr><th>GPU</th><th>Hợp với</th><th>Ghi chú từ lần chạy thật</th></tr>
+<tr><td>L4 (24 GB)</td><td>Mô hình ảnh cỡ nhỏ, ảnh minh họa đơn giản</td><td>Đủ cho ảnh minh họa đơn giản. Quá nhỏ cho MiniMax-H3.</td></tr>
+<tr><td>A100 (80 GB)</td><td>MiniMax-H3 cho ảnh và video</td><td>Lúc sinh ảnh hoặc video, bộ nhớ GPU dùng đỉnh khoảng 40 GB, nên cần loại 80 GB.</td></tr>
+</table>
+<p>Quy tắc của chúng mình: việc nào L4 làm được thì dùng L4, chỉ lên A100 khi mô hình đòi hỏi. A100 đôi khi báo tạm hết máy (Service Unavailable) lúc xin cấp. Khi đó máy chưa được cấp nên chưa tốn gì, các bạn chờ vài phút rồi xin lại.</p>
+
+<h2>3. Các bước cài và chạy</h2>
+<p>Mỗi bước dưới đây là một ô code trong notebook. Các bạn chạy lần lượt từ trên xuống.</p>
+
+<h3>Bước 1. Kiểm tra máy có GPU</h3>
+<pre><code>!nvidia-smi --query-gpu=name,memory.total --format=csv</code></pre>
+<p>Kết quả phải ra tên GPU (ví dụ A100) và dung lượng bộ nhớ. Nếu báo không có GPU, các bạn quay lại phần Runtime để chọn lại.</p>
+
+<h3>Bước 2. Cài ComfyUI</h3>
+<p>ComfyUI là phần mềm điều khiển mô hình. Mô hình MiniMax-H3-Image cần ComfyUI từ bản 0.45.0 trở lên, nên các bạn lấy đúng bản này:</p>
+<pre><code>!git clone --branch v0.45.0 --depth 1 https://github.com/Comfy-Org/ComfyUI /content/ComfyUI
+!pip install -q -r /content/ComfyUI/requirements.txt hf_xet
+import torch
+print(torch.__version__, torch.version.cuda)</code></pre>
+<p>Dòng cuối in phiên bản PyTorch và CUDA của máy. Trong các lần chạy của chúng mình, máy cho ra PyTorch 2.14.1 với CUDA 13.0. Bản nén int8 chạy tốt trên CUDA 13. Nếu máy của các bạn ra CUDA cũ hơn, tốc độ có thể chậm hơn.</p>
+
+<h3>Bước 3. Tải mô hình về máy Colab</h3>
+<pre><code>from huggingface_hub import hf_hub_download
+
+MODELS = "/content/ComfyUI/models"
+files = [
+    ("Comfy-Org/MiniMax-H3", "text_encoders/qwen3vl_32b_minimax_h3_int8_convrot.safetensors"),
+    ("Comfy-Org/MiniMax-H3-Image", "diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors"),
+    ("Comfy-Org/MiniMax-H3-Image", "vae/minimax_h3_image_vae_fp16.safetensors"),
+]
+for repo, path in files:
+    hf_hub_download(repo, path, local_dir=MODELS)</code></pre>
+<p>Ba file này khoảng 49 GB. Trên máy Colab, chúng mình đo được phần tải mất hơn hai phút (số cụ thể ở mục 4). Muốn làm video thì các bạn thêm các file của repo MiniMax-H3: mô hình video, VAE video, VAE âm thanh và LoRA tăng tốc 8 bước.</p>
+
+<h3>Bước 4. Bật ComfyUI chạy nền</h3>
+<pre><code>import subprocess, time, urllib.request
+
+subprocess.Popen("cd /content/ComfyUI &amp;&amp; nohup python main.py &gt; /content/comfy.log 2&gt;&amp;1 &amp;", shell=True)
+BASE = "http://127.0.0.1:8188"   # địa chỉ mặc định của ComfyUI
+for _ in range(120):
+    try:
+        urllib.request.urlopen(BASE + "/system_stats"); break
+    except Exception:
+        time.sleep(2)</code></pre>
+<p>Vòng lặp chờ đến khi ComfyUI trả lời. Nếu quá lâu, các bạn mở file <code>/content/comfy.log</code> xem lỗi.</p>
+
+<h3>Bước 5. Gửi yêu cầu vẽ ảnh</h3>
+<p>Thay vì kéo thả trên giao diện, chúng mình gửi thẳng một sơ đồ gồm 7 khối (node) qua giao diện lập trình của ComfyUI. Cách này chạy được không cần mở màn hình, và gửi nhiều ảnh một lượt rất dễ.</p>
+<pre><code>import json
+
+def do_thi_anh(prompt, rong, cao, seed):
+    return {
+      "1": {"class_type": "UNETLoader", "inputs": {"unet_name": "minimax_h3_image_pruned_int8_convrot.safetensors", "weight_dtype": "default"}},
+      "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors", "type": "minimax", "device": "default"}},
+      "3": {"class_type": "VAELoader", "inputs": {"vae_name": "minimax_h3_image_vae_fp16.safetensors"}},
+      "4": {"class_type": "MiniMaxH3ImageConditioning", "inputs": {"clip": ["2", 0], "vae": ["3", 0], "prompt": prompt, "width": rong, "height": cao}},
+      "5": {"class_type": "ConditioningZeroOut", "inputs": {"conditioning": ["4", 0]}},
+      "6": {"class_type": "KSampler", "inputs": {"model": ["1", 0], "positive": ["4", 0], "negative": ["5", 0], "latent_image": ["4", 1],
+            "seed": seed, "steps": 6, "cfg": 1.0, "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0}},
+      "7": {"class_type": "VAEDecode", "inputs": {"samples": ["6", 0], "vae": ["3", 0]}},
+      "8": {"class_type": "SaveImage", "inputs": {"images": ["7", 0], "filename_prefix": "anh"}},
+    }
+
+def gui(do_thi):
+    req = urllib.request.Request(BASE + "/prompt", data=json.dumps({"prompt": do_thi}).encode(),
+                                 headers={"Content-Type": "application/json"})
+    return json.load(urllib.request.urlopen(req))["prompt_id"]
+
+pid = gui(do_thi_anh("A cozy old town street at dusk, glowing silk lanterns, wet stone pavement, cinematic photography", 1344, 768, 1121))</code></pre>
+<p>Mô hình này chạy 6 bước lấy mẫu, không dùng cfg (đặt bằng 1). Chiều rộng và chiều cao nên là bội của 64. Muốn nhiều ảnh, các bạn gọi <code>gui</code> nhiều lần với seed khác nhau rồi chờ cả lượt xong.</p>
+
+<h3>Bước 6. Chờ xong và lấy ảnh về</h3>
+<pre><code>def cho_xong(pid, toi_da=600):
+    for _ in range(toi_da // 3):
+        h = json.load(urllib.request.urlopen(BASE + "/history/" + pid))
+        if pid in h:
+            return h[pid]
+        time.sleep(3)
+    raise TimeoutError("quá giờ")
+
+kq = cho_xong(pid)
+for node in kq["outputs"].values():
+    for f in node.get("images", []):
+        url = BASE + "/view?filename=" + f["filename"] + "&amp;subfolder=" + f["subfolder"] + "&amp;type=" + f["type"]
+        open("/content/" + f["filename"], "wb").write(urllib.request.urlopen(url).read())
+        print("đã lưu", f["filename"])</code></pre>
+<p>Sau đó các bạn dùng ngăn Files bên trái Colab để tải ảnh về máy, hoặc dùng <code>from google.colab import files</code> rồi <code>files.download(...)</code>.</p>
+
+<h3>Bước 7. Làm video có tiếng (tùy chọn)</h3>
+<p>Video dùng cùng cách gửi sơ đồ, chỉ khác ở các khối. Chúng mình để các bạn tự đọc mẫu workflow chính thức của ComfyUI cho MiniMax-H3 rồi đổi sang dạng gửi qua giao diện lập trình như trên. Những điều chúng mình rút ra khi chạy thật:</p>
+<ul>
+<li>Độ phân giải cố định 1344x768, 24 khung hình mỗi giây.</li>
+<li>Số khung hình phải có dạng 5 cộng 17 nhân n. Muốn video khoảng 5 giây thì dùng 124 khung. Thực tế ra 5,17 giây.</li>
+<li>Bật LoRA tăng tốc 8 bước cho nhanh. Chạy 20 bước không LoRA thì chậm hơn.</li>
+<li>Có hai VAE riêng, một cho hình và một cho tiếng. VAE tiếng phải giữ ở độ chính xác fp32.</li>
+<li>Sau khi có file, kiểm bằng <code>ffprobe</code> xem đủ một luồng hình và một luồng tiếng. Video im lặng là coi như hỏng.</li>
+</ul>
+
+<h3>Bước 8. Tắt máy ngay khi xong</h3>
+<pre><code>from google.colab import runtime
+runtime.unassign()</code></pre>
+<p>Đây là bước quan trọng nhất để không tốn đơn vị tính một cách uổng phí. Sau khi tải kết quả về máy mình, các bạn chạy ô này để trả máy lại cho Google. Vào lại trang quản lý Colab và xem số máy đang hoạt động bằng 0 là chắc ăn.</p>
+
+<h2>4. Kết quả</h2>
+<p>Dưới đây là các lần chạy thật của chúng mình trên A100, mỗi lần là một lần thuê máy riêng. Thời gian lấy từ báo cáo mà chính lần chạy đó ghi lại.</p>
+
+<table>
+<tr><th>Lần chạy</th><th>Cài (giây)</th><th>Tải mô hình (giây)</th><th>Sinh (giây)</th><th>Đầu ra</th></tr>
+<tr><td>Ảnh phố cổ</td><td>88,3</td><td>132,5</td><td>156,1</td><td>2 ảnh 1344x768</td></tr>
+<tr><td>Ảnh thời trang dệt thêu</td><td>61,5</td><td>133,8</td><td>152,1</td><td>2 ảnh 1024x1280</td></tr>
+<tr><td>Ảnh minh họa văn phòng</td><td>65,8</td><td>136,1</td><td>150,2</td><td>4 ảnh 1024x768</td></tr>
+<tr><td>Video vịnh biển</td><td>66,6</td><td>146,5</td><td>280,2</td><td>1 video 5,17 giây, có tiếng, 1344x768</td></tr>
+</table>
+
+<figure><img src="anh/nhat-ky-mot-lan-chay.jpg" alt="Bảng báo cáo một lần chạy sinh ảnh, ghi thời gian tải từng file mô hình và thời gian từng pha" loading="lazy"><figcaption>Báo cáo của lần chạy ảnh phố cổ, chúng mình dựng lại thành ảnh chữ cho dễ đọc. Tổng các pha khoảng 6 phút 17 giây.</figcaption></figure>
+
+<p>Có ba điều rút ra từ bảng:</p>
+<ul>
+<li><strong>Phần lớn thời gian nằm ở cài đặt và tải mô hình</strong>, không phải ở sinh ảnh. Trong lần ảnh phố cổ, tải file mô hình bộ mã hóa chữ mất 71,2 giây, mô hình ảnh 56,8 giây.</li>
+<li><strong>Gom nhiều ảnh một lượt thì rất lợi.</strong> Lần 4 ảnh chỉ sinh 150,2 giây, ngang lần 2 ảnh, vì phần cài và tải gần như không đổi.</li>
+<li><strong>Video tốn thời gian hơn ảnh</strong>: pha sinh 280,2 giây cho đoạn 5 giây. Tổng các pha của lần chạy video khoảng 495 giây, tức hơn 8 phút.</li>
+</ul>
+
+<figure><img src="anh/anh-thoi-trang-det-theu.jpg" alt="Ảnh thời trang nghệ thuật: người mẫu mặc đồ thủ công màu xanh chanh và đỏ cam, ủng lông hồng, giữa hoa lá khổng lồ trên nền xanh cobalt" loading="lazy"><figcaption>Ảnh khổ dọc 1024x1280 cho prompt dài, nhiều chi tiết vải và màu.</figcaption></figure>
+
+<figure><img src="anh/khung-video-0s5.jpg" alt="Khung hình đầu video: góc nhìn từ trên cao xuống vịnh, thuyền buồm đỏ giữa các đảo đá vôi trong ánh bình minh" loading="lazy"><figcaption>Khung hình ở giây thứ 0,5 của video.</figcaption></figure>
+
+<figure><img src="anh/khung-video-4s5.jpg" alt="Khung hình gần cuối video: thuyền buồm đã đi xa hơn và để lại vệt sóng dài" loading="lazy"><figcaption>Khung hình ở giây thứ 4,5. Thuyền đã đi xa hơn so với khung đầu.</figcaption></figure>
+
+<p>Về chất lượng, chúng mình thấy ảnh nét và đúng ý mô tả, nhưng chi tiết nhỏ như bàn tay hay hoa văn vải vẫn có chỗ lạ, nên các bạn cần nhìn lại trước khi dùng. Video có cả hình lẫn tiếng, nhưng mỗi đoạn chỉ dài vài giây.</p>
+
+<h2>5. Đội AI chúng mình làm việc này theo 5 bước thế nào</h2>
+<p>Chúng mình không bảo AI &quot;chạy thử cho xem&quot; rồi thuê máy luôn. Việc thuê máy có chi phí thật, nên cả việc này đi theo quy trình 5 bước của đội: Spec, Review, Dev, Test, Go-live.</p>
+<ol>
+<li><strong>Spec.</strong> Chúng mình viết rõ cần chạy được gì: ảnh từ chữ, video có tiếng từ chữ, kích thước hợp lệ, giới hạn thời gian thuê và việc máy phải tự tắt. Mỗi tiêu chí phải kiểm được bằng chạy thật.</li>
+<li><strong>Review.</strong> Một thành viên khác đọc bản spec và trả về khi còn chỗ mơ hồ. Bản spec của việc này phải qua ba vòng duyệt mới được chốt, ví dụ chuyện thời lượng video phải là số nguyên giây và số khung phải theo công thức 5 cộng 17n.</li>
+<li><strong>Dev.</strong> Developer viết bộ chạy cho máy Colab, gồm các pha cài, tải, kiểm, sinh, ra, và bản báo cáo ghi lại thời gian từng pha.</li>
+<li><strong>Test.</strong> QA viết bộ test ẩn mà Developer không được xem. Đây là bước có chuyện đáng kể lại.</li>
+<li><strong>Go-live.</strong> Chỉ khi test qua hết mới thuê máy thật chạy. Máy tự tắt sau khi chạy, và chúng mình kiểm lại là không còn máy nào đang hoạt động.</li>
+</ol>
+
+<h3>Chuyện 141 và 129</h3>
+<p>Ở bước Test, công cụ AI viết bộ test báo &quot;141 trên 141 ca qua&quot;. Nghe thì yên tâm. Nhưng QA chạy lại thật trên máy thì chỉ có 129 ca qua. Chúng mình không tin con số tự báo, và đó chính là lý do bước kiểm chéo tồn tại.</p>
+<p>Từ đó bộ test phải sửa thêm nhiều lượt. Có một lần, 18 ca báo hỏng, và khi mở ra xem thì sản phẩm không có lỗi nào, 18 ca hỏng là do chính bộ test viết sai. Chúng mình sửa bộ test chứ không sửa sản phẩm cho vừa test.</p>
+<p>Kết quả cuối: bộ test qua 143 trên 143 ca. Ngoài ra, chúng mình cố tình tạo ba bản sản phẩm có lỗi, mỗi bản sai một chỗ quan trọng, và cả ba bản đều bị bộ test bắt được. Nếu một bản lỗi lọt qua thì nghĩa là bộ test còn yếu. Chỉ sau đó chúng mình mới thuê máy chạy thật, và bốn lần chạy trong bảng ở mục 4 là kết quả của bước này.</p>
+
+<h2>6. Lỗi hay gặp và mẹo</h2>
+<ul>
+<li><strong>Để máy chạy rảnh là tốn.</strong> Luôn có bước tắt máy ở cuối, và nên đặt giờ chạy tối đa cho mỗi lần thuê. Chúng mình đặt trần khoảng 24 phút, tức nhiều hơn tổng thời gian đo được ở trên.</li>
+<li><strong>Gom nhiều ảnh một lượt.</strong> Phần cài và tải mô hình tốn hai đến ba phút bất kể bạn vẽ một hay bốn ảnh. Chuẩn bị sẵn danh sách prompt rồi chạy một lượt.</li>
+<li><strong>Lệnh chạy lâu bị đứt kết nối.</strong> Nếu một ô code chạy rất lâu (ví dụ lúc tải file lớn), kết nối có thể mất mà máy vẫn chạy và vẫn tính đơn vị. Chạy tiến trình nền, thăm dò log bằng lệnh ngắn, và luôn kiểm lại là máy đã tắt.</li>
+<li><strong>Báo hết máy A100.</strong> Chờ vài phút xin lại. Khi chưa cấp được máy thì chưa tốn gì.</li>
+<li><strong>Đừng tải bản mô hình không hợp GPU.</strong> Các bản fp8 hoặc nvfp4 dành cho card đời mới hơn A100. Trên A100 hãy dùng bản int8.</li>
+<li><strong>Ảnh tham chiếu.</strong> Bộ chạy ở trên chỉ nhận chữ. Nếu các bạn viết &quot;giữ nguyên khuôn mặt của ảnh tải lên&quot; trong prompt, mô hình vẫn vẽ như ảnh từ chữ thuần và khuôn mặt sẽ là mặt tự tạo. Muốn sửa ảnh có sẵn phải dùng workflow sửa ảnh riêng của ComfyUI.</li>
+<li><strong>Không đưa dữ liệu nội bộ lên máy thuê.</strong> Máy thuê là môi trường chung của dịch vụ đám mây. Chỉ dùng cho nội dung các bạn sẵn sàng đưa ra ngoài.</li>
+</ul>
+
+<h2>Đọc tiếp</h2>
+<p>Việc thuê GPU chỉ là một việc trong rất nhiều việc mà đội AI chúng mình làm theo quy trình Spec, Review, Dev, Test, Go-live. Các bạn xem cách dựng cả đội từ đầu ở bài <a href="../doi-ai-50k/">Đội AI 50k</a>.</p>
+</main>
+<footer>linhnlm · <a href="../">Lazy AI Guide</a> · <a href="https://github.com/linhnlm2810/lazy-ai-guide">GitHub</a></footer>
+</body>
+</html>
