@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Q5FQGBV5X2"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-Q5FQGBV5X2');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32 làm được gì và cách cài firmware cho board S3 màn 2.8 inch cảm ứng — Lazy AI Guide</title>
+<meta name="description" content="Ứng dụng của ESP32, cách chọn firmware, cài ESPHome và xiaozhi cho board ESP32-S3 màn cảm ứng 2.8 inch, kèm kết quả biên dịch thật của đội.">
+<meta property="og:title" content="ESP32 làm được gì và cách cài firmware cho board S3 màn 2.8 inch cảm ứng">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Theme Gumroad cho bài viết: nền nóng đặc, viền đen dày, bóng cứng */
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background-color:#ff90e8;background-image:none;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#000;line-height:1.65;max-width:100%;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+a{color:#000;font-weight:600}
+img{max-width:100%;height:auto}
+.nav{background:#fff;border-bottom:2px solid #000;padding:12px max(20px,calc((100% - 860px)/2 + 20px));display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:10}
+.nav a{color:#000;text-decoration:none;font-size:14px;font-weight:600;padding:4px 10px;border:2px solid transparent;border-radius:4px}
+.nav a:hover{border-color:#000;background:#ff90e8}.nav .brand{color:#000;font-weight:800;font-size:16px;padding-left:0;border-left:0;margin-right:auto}
+.hero{background-color:#ffe600;background-image:none;color:#000;padding:56px 24px 48px;text-align:center;border-bottom:2px solid #000}
+.hero h1{font-size:clamp(36px,5vw,64px);font-weight:800;line-height:1.1;letter-spacing:-.02em;max-width:960px;margin:0 auto 16px;color:#000}
+.hero p{color:#000;max-width:680px;margin:0 auto;font-size:17px}
+.pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.pill{background:#fff;color:#000;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:4px 12px;font-size:14px;font-weight:600}
+main{max-width:860px;width:100%;margin:0 auto;padding:40px 20px 80px}
+h2{font-size:clamp(32px,3.5vw,48px);font-weight:800;line-height:1.15;letter-spacing:-.01em;margin:48px 0 14px;color:#000}
+h1,h2,h3{text-wrap:balance}
+h3{font-size:20px;font-weight:800;margin:28px 0 8px;color:#000}
+p,li{font-size:16px}ul,ol{padding-left:22px;margin:8px 0}li{margin:5px 0}
+p{margin:8px 0}
+.box{background:#fff;color:#000;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:18px 20px;margin:20px 0}
+.note{background:#fff3b0}.ok{background:#c9f5d3}.warn{background:#ffc9d1}
+.diagram{font-family:ui-monospace,Menlo,monospace;font-size:14px;white-space:pre;overflow-x:auto;max-width:100%;background:#fff;color:#000;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:18px}
+code{font-family:ui-monospace,Menlo,monospace;background:#fff;color:#000;border:1px solid #000;border-radius:4px;padding:0 4px;font-size:14px}
+pre{background:#fff;color:#000;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:16px;overflow-x:auto;max-width:100%;font-size:13.5px;line-height:1.5;margin:12px 0}
+pre code{background:none;border:0;padding:0;color:inherit}
+table{width:100%;max-width:100%;border-collapse:collapse;margin:16px 0;font-size:15px;background:#fff;color:#000;border:2px solid #000;border-radius:0;box-shadow:4px 4px 0px #000}
+th,td{border:1px solid #000;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}th{background:#ff90e8;font-weight:800}
+.tag{display:inline-block;font-size:12px;font-weight:800;border:2px solid #000;border-radius:4px;padding:1px 6px;white-space:nowrap;color:#000}
+.nguoi{background:#ff90e8;color:#000}.tudong{background:#90d8ff;color:#000}
+figure{margin:20px 0}figure img{display:block;width:100%;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000}
+figcaption{font-size:14px;color:#222;margin-top:10px}
+.cta{display:inline-block;background:#ff6b81;color:#000;text-decoration:none;font-weight:700;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:12px 20px;margin:6px 10px 6px 0;transition:transform .15s,box-shadow .15s}
+.cta:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0px #000}
+.cta:active{transform:translate(2px,2px);box-shadow:2px 2px 0px #000}
+.cta.alt{background:#fff;color:#000}
+.small{font-size:14px;color:#222}
+footer{text-align:center;color:#000;font-size:14px;font-weight:600;padding:30px;background:#fff;border-top:2px solid #000}
+@media (max-width:600px){
+.nav{padding:10px 16px;gap:4px 4px}
+.nav a{padding:2px 6px}
+.nav .brand{flex-basis:100%;margin-right:0}
+.nav .brand+a{margin-left:-8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.hero{padding:40px 16px 36px}
+main{padding:28px 16px 64px}
+th,td{padding:8px;font-size:14px}
+.tag{white-space:normal}
+}
+</style>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../">Lazy AI Guide</a><a href="../#guides">Guides</a><a href="../doi-ai-50k/">Đội AI 50k</a></nav>
+<header class="hero">
+  <h1>ESP32 làm được gì và cách cài firmware cho board S3 màn 2.8 inch cảm ứng</h1>
+  <p>Ứng dụng của ESP32, cách chọn firmware, cài ESPHome và xiaozhi cho board ESP32-S3 màn cảm ứng 2.8 inch, kèm kết quả biên dịch thật của đội.</p>
+  <div class="pills"><span class="pill">ESP32</span><span class="pill">Firmware</span><span class="pill">ESPHome</span><span class="pill">xiaozhi</span></div>
+</header>
+<main>
+<p>Chúng mình đang làm việc với một bảng mạch ESP32-S3 có màn hình cảm ứng 2.8 inch, kèm mic và loa. Bài này kể lại những gì chúng mình đã tìm hiểu và làm thật: ESP32 dùng để làm gì, nên chọn firmware nào, cài đặt ra sao, và đội đã đi được tới đâu. Có một điều chúng mình nói trước cho rõ: tới thời điểm viết bài, chúng mình <strong>đã biên dịch được</strong> firmware, nhưng <strong>chưa có log nào chứng minh đã nạp và chạy trên board</strong>. Bước nạp và thử là việc tiếp theo, và bài sẽ ghi đúng như vậy.</p>
+
+<h2>ESP32 là gì, làm được gì</h2>
+<p>ESP32 là dòng vi điều khiển của hãng Espressif, có sẵn Wi-Fi và Bluetooth. Bản S3 mạnh hơn các bản đời đầu, chạy hai nhân và hỗ trợ bộ nhớ PSRAM, nên đủ sức cho màn hình màu, cảm ứng và âm thanh. Một board kiểu &quot;màn hình có sẵn ESP32&quot; như thế này thường được dùng làm:</p>
+<ul>
+<li><strong>Trợ lý giọng nói AI.</strong> Các bạn nói vào mic, board gửi âm thanh lên một máy chủ có mô hình AI, rồi đọc câu trả lời qua loa và hiện mặt biểu cảm trên màn hình.</li>
+<li><strong>Bảng điều khiển nhà thông minh.</strong> Màn hình cảm ứng có nút bật tắt đèn, thanh trượt, hiển thị cảm biến, nối với Home Assistant hoặc một bộ nhận tin MQTT.</li>
+<li><strong>Thiết bị đo và hiển thị riêng.</strong> Ví dụ hiện điện áp pin, nhiệt độ, trạng thái một dịch vụ nào đó.</li>
+<li><strong>Công cụ thử nghiệm mạng và vô tuyến.</strong> Quét Wi-Fi, Bluetooth cho mục đích học và kiểm tra thiết bị của chính mình.</li>
+</ul>
+
+<figure>
+<img src="anh/01-board-es3c28p.jpg" alt="Ảnh minh họa mặt trước và mặt sau của board ESP32-S3 màn hình 2.8 inch ES3C28P">
+<figcaption>Board họ ES3C28P, ảnh minh họa lấy từ trang tài liệu của nhà sản xuất (LCD wiki). Chúng mình dùng ảnh này vì chưa có ảnh board thật của đội.</figcaption>
+</figure>
+
+<p>Theo trang tài liệu trên, board này có ESP32-S3 (16 MB flash, 8 MB PSRAM), màn IPS 2.8 inch độ phân giải 240x320, cảm ứng điện dung, mic, cổng loa ngoài, khe thẻ nhớ, cổng pin và cổng USB-C. Trang cũng ghi board hỗ trợ trò chuyện giọng nói &quot;Xiaozhi&quot;. Chúng mình chưa xác nhận hãng board của đội bằng cách cắm vào đọc chip, nên chỉ dám nói <em>nhiều khả năng</em> là họ ES3C28P.</p>
+
+<h2>Nên chọn firmware nào</h2>
+<p>Firmware là phần mềm chạy trực tiếp trên chip. Cùng một board nhưng nạp firmware khác nhau thì thành thiết bị khác nhau. Chúng mình đã gom năm cái đáng để ý. Số sao, ngày bản và giấy phép dưới đây do chúng mình tự kiểm trên GitHub ngày 28/11/2026.</p>
+<table>
+<tr><th>Firmware</th><th>Hợp khi nào</th><th>Lưu ý thật</th></tr>
+<tr><td><a href="https://github.com/78/xiaozhi-esp32">xiaozhi-esp32</a> (MIT)</td><td>Muốn trợ lý giọng nói AI: gọi tên đánh thức, nói chuyện, mặt biểu cảm</td><td>Tài liệu chủ yếu tiếng Trung. Cần máy chủ phía sau. Board ES3C28P chưa có trong bản chính, mới có một PR đang mở</td></tr>
+<tr><td><a href="https://esphome.io">ESPHome</a> (MIT phần Python, GPL-3.0 phần C++)</td><td>Muốn bảng điều khiển cảm ứng và nối thẳng Home Assistant, viết bằng file cấu hình YAML</td><td>Đã có file cấu hình sẵn cho board này ở một repo cá nhân. Thẻ nhớ chưa dùng được</td></tr>
+<tr><td><a href="https://www.openhasp.com">openHASP</a> (MIT)</td><td>Muốn bảng nút bấm đẹp, đổi giao diện không cần build lại, nói chuyện qua MQTT</td><td>Không dùng mic và loa. Bản chính vẫn là bản thử nghiệm từ 2024</td></tr>
+<tr><td><a href="https://tasmota.github.io/docs/">Tasmota</a> (GPL-3.0)</td><td>Muốn tự động hóa chạy độc lập, có script ngay trên chip</td><td>Nạp dễ nhưng cấu hình ban đầu khó. Không có đánh thức bằng giọng nói</td></tr>
+<tr><td><a href="https://bruce.computer">Bruce</a> (AGPL-3.0)</td><td>Muốn thử nghiệm Wi-Fi, Bluetooth, chạy script từ thẻ nhớ</td><td>Chỉ thử trên thiết bị và mạng của chính mình. Thoát bằng cảm ứng đôi khi không ăn lúc đang chạy tác vụ nặng</td></tr>
+</table>
+<p>Cách chúng mình chọn: muốn <strong>trợ lý giọng nói</strong> thì thử xiaozhi trước, ESPHome là phương án hai. Muốn <strong>bảng điều khiển</strong> thì ESPHome nếu đã có Home Assistant, còn không thì openHASP hoặc Tasmota. Muốn <strong>nghịch công cụ mạng</strong> thì Bruce. Chúng mình khuyên thử lần lượt từng cái, ghi lại màn, cảm ứng, loa, mic cái nào chạy được rồi mới sang cái kế, đừng cài dồn.</p>
+
+<figure>
+<img src="anh/02-repo-xiaozhi.jpg" alt="Trang GitHub của dự án xiaozhi-esp32, mô tả An MCP-based chatbot">
+<figcaption>Trang GitHub của xiaozhi-esp32. Dự án nhận nhiều bản cập nhật liên tục và hiện yêu cầu ESP-IDF từ bản 6.0.1 trở lên.</figcaption>
+</figure>
+<figure>
+<img src="anh/03-repo-esphome.jpg" alt="Trang GitHub của dự án ESPHome">
+<figcaption>Trang GitHub của ESPHome. Bản chúng mình dùng khi biên dịch là 2026.11.1.</figcaption>
+</figure>
+<figure>
+<img src="anh/04-repo-openhasp.jpg" alt="Trang GitHub của dự án openHASP, bảng điều khiển dựa trên lvgl cho ESP32">
+<figcaption>Trang GitHub của openHASP, bảng điều khiển dùng thư viện đồ họa LVGL.</figcaption>
+</figure>
+<figure>
+<img src="anh/05-repo-bruce.jpg" alt="Trang GitHub của dự án Bruce firmware">
+<figcaption>Trang GitHub của Bruce. Dự án ghi rõ đây là firmware cho thử nghiệm bảo mật, nên chỉ dùng trên thiết bị của mình.</figcaption>
+</figure>
+
+<h2>Cần chuẩn bị gì</h2>
+<ul>
+<li><strong>Board ESP32-S3 màn 2.8 inch cảm ứng</strong>, có mic và loa (hoặc cổng loa ngoài kèm một loa nhỏ).</li>
+<li><strong>Cáp USB-C có truyền dữ liệu.</strong> Cáp chỉ để sạc sẽ không hiện cổng serial, và đây là lỗi hay gặp nhất khi mới bắt đầu.</li>
+<li><strong>Một máy tính</strong> (chúng mình dùng máy chạy macOS), có Python 3 và git.</li>
+<li><strong>Mạng Wi-Fi 2.4 GHz.</strong> Bản S3 trong tài liệu board chỉ nói 2.4 GHz.</li>
+<li><strong>Tùy hướng chọn:</strong> Home Assistant nếu đi hướng ESPHome và muốn nối với nhà thông minh; một máy chủ xiaozhi (xiaozhi.me mặc định hoặc tự dựng) nếu đi hướng trợ lý AI.</li>
+</ul>
+<p>Mẹo của đội: tải sẵn mọi thứ trước khi board về, để khi cắm vào chỉ còn mấy phút nạp. Nếu tải sai thì tải lại sau, không mất gì.</p>
+
+<h2>Cài đặt hướng 1: ESPHome (dễ nhất)</h2>
+<p>ESPHome đọc một file YAML mô tả thiết bị rồi tự biên dịch thành firmware. Với board này, chúng mình lấy cấu hình sẵn từ <a href="https://github.com/fortuna/ESPHomeCollection/blob/main/boards/hosyond-es3c28p/board.yaml">một repo cá nhân trên GitHub</a> (giấy phép Apache-2.0, đã kiểm ngày 28/11/2026). File này khai màn hình, cảm ứng FT6336, codec âm thanh ES8311, nút BOOT và đo điện áp pin. Repo nhỏ, của một người chứ không phải của hãng, và chúng mình chưa chạy thử trên board.</p>
+<ol>
+<li><strong>Cài ESPHome</strong> vào một môi trường Python riêng:
+<pre>python3 -m venv .venv-esphome
+. .venv-esphome/bin/activate
+pip install esphome</pre></li>
+<li><strong>Tạo thư mục cấu hình</strong> và đặt các file <code>board.yaml</code>, <code>display.yaml</code>, <code>audio.yaml</code> lấy từ repo trên. Viết thêm file <code>demo.yaml</code> gọi chúng ra. Khung tổng quát:
+<pre>esphome:
+  name: ten-thiet-bi
+packages:
+  board: !include ./board.yaml
+logger:
+# Muốn nối Home Assistant thì thêm wifi: và api:
+# wifi:
+#   ssid: !secret wifi_ssid
+#   password: !secret wifi_password
+# api:</pre>
+Tên và mật khẩu Wi-Fi đặt trong file <code>secrets.yaml</code>, đừng ghi thẳng vào cấu hình.</li>
+<li><strong>Biên dịch:</strong>
+<pre>esphome compile demo.yaml</pre>
+Lần đầu ESPHome sẽ tự tải khung ESP-IDF và bộ công cụ nên khá lâu. Các lần sau nhanh hơn.</li>
+<li><strong>Nạp vào board</strong> qua USB: cắm cáp, rồi chạy
+<pre>esphome run demo.yaml</pre>
+Lệnh sẽ hỏi chọn cổng. Nếu không muốn cài gì trên máy, các bạn có thể dùng trang <a href="https://web.esphome.io">web.esphome.io</a>. Trang tự giới thiệu là chạy hoàn toàn trong trình duyệt. Các bạn chọn file <code>.bin</code> đã biên dịch (loại <code>factory</code>) rồi bấm nạp. Chúng mình chưa thử cách này trên board.</li>
+</ol>
+<p>Bản demo của đội làm một màn hình cảm ứng nhỏ: ba thanh trượt R, G, B điều khiển đèn LED ba màu trên board, một thanh chỉnh độ sáng màn hình, công tắc bật tắt loa, nút phát âm thanh, và một ô hiện điện áp pin. Nút BOOT bật tắt đèn và phát tiếng bíp.</p>
+
+<figure>
+<img src="anh/06-log-esphome-compiled.jpg" alt="Ảnh dựng từ log: ESPHome 2026.11.1 biên dịch thành công cấu hình demo, dòng cuối Successfully compiled program và rc=0">
+<figcaption>Đoạn log biên dịch demo ESPHome, đã rút gọn và bỏ đường dẫn. Dòng cuối là &quot;Successfully compiled program&quot; và mã thoát 0.</figcaption>
+</figure>
+
+<h2>Cài đặt hướng 2: xiaozhi (trợ lý giọng nói AI)</h2>
+<p>xiaozhi nặng đô hơn vì phải tự biên dịch bằng ESP-IDF, bộ công cụ chính thức của Espressif. README của dự án nói rõ cần ESP-IDF từ bản 6.0.1, khuyến nghị nhánh <code>release/v6.1</code>, và ESP-IDF 5.x không còn được hỗ trợ. Chúng mình đã cài bản v6.1.1 và biên dịch được cho chip S3. Lưu ý: README có ghi một lỗi khởi tạo Wi-Fi trên chip ESP32-C3 với đúng thẻ phát hành này, nên nếu các bạn dùng chip khác S3 thì nên đọc kỹ mục đó.</p>
+<ol>
+<li><strong>Lấy ESP-IDF và cài công cụ cho chip S3:</strong>
+<pre>git clone -b v6.1.1 --depth 1 --recursive --shallow-submodules https://github.com/espressif/esp-idf.git
+cd esp-idf
+./install.sh esp32s3
+. ./export.sh
+idf.py --version</pre>
+Dòng <code>. ./export.sh</code> phải chạy trong cùng cửa sổ terminal với lệnh biên dịch, ở bước sau.</li>
+<li><strong>Lấy mã nguồn xiaozhi:</strong>
+<pre>git clone --depth 1 https://github.com/78/xiaozhi-esp32.git
+cd xiaozhi-esp32
+python3 scripts/build.py --list-boards</pre>
+Lệnh cuối liệt kê các board được hỗ trợ.</li>
+<li><strong>Biên dịch cho một board có sẵn.</strong> Với họ board 2.8 inch này, chúng mình dùng cấu hình của bản Freenove 2.8 inch, vì sơ đồ chân của đội so sánh ra giống nhau:
+<pre>python3 scripts/build.py freenove-esp32s3-display-2.8-lcd</pre>
+Kết quả cuối cùng là một file gộp <code>build/merged-binary.bin</code>, nạp ở địa chỉ 0.</li>
+<li><strong>Nạp vào board</strong> (bước đội chưa chạy), dùng công cụ esptool của Espressif:
+<pre>esptool --chip esp32s3 write-flash 0x0 build/merged-binary.bin</pre>
+Cắm cáp trước, nếu board không tự vào chế độ nạp thì giữ nút BOOT khi cắm.</li>
+<li><strong>Nối với máy chủ.</strong> Mặc định xiaozhi nối tới máy chủ xiaozhi.me. Ai muốn kiểm soát hơn thì tự dựng máy chủ riêng. Tiếng Việt cần chọn mô hình nhận giọng phù hợp, vì mô hình mặc định của máy chủ chủ yếu cho tiếng Trung.</li>
+</ol>
+<p>Về board ES3C28P: trong bản chính của xiaozhi chưa có mục riêng cho nó. Có một PR (<a href="https://github.com/78/xiaozhi-esp32/pull/2284">số 2284</a>) thêm board này, mở từ 30/09/2026 và <strong>vẫn đang mở, chưa được hợp nhất</strong> khi chúng mình kiểm ngày 28/11/2026. Muốn dùng đúng cấu hình đó thì phải build từ nhánh của PR, không nạp sẵn được.</p>
+
+<figure>
+<img src="anh/07-log-xiaozhi-build.jpg" alt="Ảnh dựng từ log: xiaozhi-esp32 phiên bản 2.6.0 biên dịch cho board Freenove 2.8 inch, Build completed successfully và rc=0">
+<figcaption>Đoạn log biên dịch xiaozhi cho cấu hình Freenove 2.8 inch (rút gọn). File gộp có dung lượng khoảng 10 MB.</figcaption>
+</figure>
+
+<h2>Nạp qua trình duyệt, không cần cài gì</h2>
+<p>Một số firmware có trang nạp ngay trên web, rất hợp cho người mới. Các bạn cắm board, mở trang bằng trình duyệt có hỗ trợ cổng USB (như Chrome hoặc Edge), chọn đúng bản cho board rồi bấm nạp.</p>
+<ul>
+<li><strong>Bruce:</strong> trang <a href="https://bruce.computer/flasher">bruce.computer/flasher</a> cho chọn bản phát hành (hiện là 1.17) và nhóm thiết bị rồi nạp bằng ESP Web Tools. Bản dựng sẵn <code>Bruce-ES3C28P.bin</code> có trong các file phát hành của Bruce, và đội đã tải về.</li>
+<li><strong>Tasmota:</strong> có trang cài tại <a href="https://tasmota.github.io/install/">tasmota.github.io/install</a>, và ảnh nạp S3 tên <code>tasmota32s3.factory.bin</code>. Đội đã tải về, chưa nạp.</li>
+<li><strong>openHASP:</strong> có trang <a href="https://install.openhasp.com">install.openhasp.com</a>. Bản dựng sẵn của openHASP theo từng hãng bảng, nên các bạn cần kiểm đúng loại bảng trước khi tin là chạy được.</li>
+<li><strong>ESPHome:</strong> <a href="https://web.esphome.io">web.esphome.io</a>, dùng cho file <code>.bin</code> các bạn tự biên dịch.</li>
+</ul>
+<figure>
+<img src="anh/08-bruce-flasher.jpg" alt="Trang Bruce Web Flasher với hướng dẫn kết nối và vào chế độ nạp">
+<figcaption>Trang nạp trên web của Bruce. Trang hướng dẫn cách vào chế độ nạp cho từng loại thiết bị.</figcaption>
+</figure>
+<p>Nhớ rằng nạp xong chưa có nghĩa là chạy đúng. Mỗi lần nạp một bản, các bạn nên kiểm lần lượt: màn hình lên chưa, cảm ứng có ăn không, loa có tiếng không, mic có thu không.</p>
+
+<h2>Chúng mình làm được tới đâu</h2>
+<p>Bảng dưới đây dựa trên log và file có thật trong thư mục làm việc của đội. Cột cuối nói thẳng phần chưa làm.</p>
+<table>
+<tr><th>Việc</th><th>Kết quả có bằng chứng</th><th>Chưa làm</th></tr>
+<tr><td>Cài ESP-IDF v6.1.1 cho chip S3</td><td>Log cài ghi &quot;Done! You can now compile ESP-IDF projects&quot;</td><td>Không</td></tr>
+<tr><td>ESPHome demo cho board ES3C28P</td><td>Biên dịch thành công, mã thoát 0 (ESPHome 2026.11.1, ESP-IDF 5.5.6). Dùng khoảng 20% RAM và 6,9% flash. Có file factory và file OTA</td><td>Chưa nạp, chưa thấy màn hình chạy</td></tr>
+<tr><td>xiaozhi 2.6.0, cấu hình Freenove 2.8 inch</td><td>Biên dịch thành công, ra file gộp khoảng 10 MB (sau ba lần hỏng vì lỗi liên kết, xem mục Lỗi hay gặp)</td><td>Chưa nạp. Chưa build bản của PR cho ES3C28P</td></tr>
+<tr><td>Ivy AI, trợ lý ngoại tuyến</td><td>Biên dịch xong, ra file gộp khoảng 6,6 MB</td><td>Chưa nạp. Theo ghi chú của đội: chỉ tiếng Anh, trả lời còn sơ sài, mô hình không nằm trong repo</td></tr>
+<tr><td>Bruce, Tasmota, openHASP</td><td>Đã tải file dựng sẵn về máy</td><td>Chưa nạp. File openHASP tải về là của hai hãng bảng khác, chưa chắc hợp board này</td></tr>
+<tr><td>Chương trình mẫu bằng arduino-cli</td><td>Biên dịch được, ra các file nạp</td><td>Chưa nạp</td></tr>
+</table>
+<p>Tóm lại: chuỗi công cụ đã dựng xong, hai firmware chính đã biên dịch được, nhưng <strong>chưa có kết quả nạp và chạy thật trên board</strong>. Phần đó là bước kế tiếp, và khi có kết quả chúng mình sẽ cập nhật bài.</p>
+
+<h2>Đội AI làm việc này theo 5 bước</h2>
+<p>Chúng mình làm việc này theo quy trình Spec, Review, Dev, Test, Go-live, giống cách dựng cả đội AI trong hướng dẫn <a href="../doi-ai-50k/">Đội AI 50k</a>.</p>
+<ol>
+<li><strong>Spec.</strong> Chủ dự án nêu yêu cầu: tìm các firmware tốt, được cộng đồng đánh giá cao, nói rõ mạnh ở việc gì và làm được gì cho tự động hóa.</li>
+<li><strong>Review.</strong> Một AI tra cứu lên danh sách năm firmware. Một AI khác (người soát) mở lại từng link và đối chiếu câu trích với nội dung trang. Vòng soát này bắt được mấy lỗi đáng nhớ, kể ở dưới.</li>
+<li><strong>Dev.</strong> Cài ESP-IDF, biên dịch ESPHome và xiaozhi, tải sẵn các bản dựng.</li>
+<li><strong>Test.</strong> Đọc log từng lần build, sửa lỗi, chạy lại tới khi thoát mã 0. Kiểm thử trên board thật là phần chưa tới.</li>
+<li><strong>Go-live.</strong> Nạp lên board, thử trợ lý giọng nói và bảng điều khiển. Bước này đang chờ.</li>
+</ol>
+<p><strong>Chuyện kiểm nguồn.</strong> Bản tra cứu đầu có một câu rất yên tâm: board ES3C28P &quot;đã được tích hợp&quot; vào xiaozhi. Khi người soát mở PR ra xem thì nó vẫn đang mở từ cuối tháng 9, chưa hợp nhất. Kết luận đổi hẳn: muốn dùng phải build từ nhánh của PR, rủi ro cao hơn hẳn. Một ví dụ khác: AI báo có nhiều lời khen cho các firmware, nhưng khi đối chiếu thì phần lớn chỉ là câu cảm ơn trong một issue hoặc câu mở đầu của người xin thêm tính năng. Có link được trích hóa ra là bài tuyển dụng, có link khác nói về một dự án hoàn toàn khác. Bản cuối vì vậy ghi thẳng: phần khen yếu hơn phần chê. Reddit và diễn đàn Home Assistant chặn công cụ của chúng mình, nên các bài trích từ đó bị bỏ vì chưa kiểm được.</p>
+
+<h2>Lỗi hay gặp</h2>
+<ul>
+<li><strong>Cáp USB chỉ sạc.</strong> Máy không thấy board. Đổi sang cáp có dữ liệu.</li>
+<li><strong>Quên chạy <code>export.sh</code> của ESP-IDF.</strong> Script biên dịch của xiaozhi báo &quot;ESP-IDF version was not detected&quot;. Chạy lại <code>. ./export.sh</code> trong đúng cửa sổ đang build. Đây là lỗi của lần build thứ hai của đội.</li>
+<li><strong>Thư mục có dấu cách.</strong> Đội đặt mọi thứ trong thư mục có dấu cách trong tên. Ba lần build liền thất bại ở bước liên kết với lỗi kiểu <code>ld: cannot find ...</code>, vì một thành phần tải về thêm tham số <code>-L</code> không có dấu ngoặc kép nên bị cắt đôi ở dấu cách. Đội sửa bằng cách tắt dòng <code>-L</code> đó trong file CMake của thành phần (đã sao lưu bản gốc). Cách đỡ phiền hơn là đặt dự án ở thư mục không có dấu cách ngay từ đầu.</li>
+<li><strong>Đặt biến <code>IDF_PYTHON_ENV_PATH</code> sai.</strong> Trỏ vào thư mục chưa tồn tại làm <code>install.sh</code> báo lỗi. Cứ để ESP-IDF tự tạo môi trường Python.</li>
+<li><strong>Log đầy thanh tiến trình.</strong> Cài ESP-IDF in rất nhiều dòng phần trăm. Đội lọc bằng <code>tr '\r' '\n'</code> kèm <code>grep -v</code> để log gọn lại.</li>
+<li><strong>Cảnh báo chân strapping của ESPHome.</strong> Log demo có cảnh báo cho các chân GPIO0, GPIO45 và GPIO46. Đó là cảnh báo chứ không phải lỗi, bản biên dịch vẫn xong. Log còn báo thành phần màn hình <code>ili9xxx</code> sẽ bị gỡ ở bản 2027.5.0 và nên chuyển sang <code>mipi_spi</code>.</li>
+<li><strong>Thẻ nhớ trên ESPHome.</strong> File board ghi rõ ESPHome chưa hỗ trợ <code>sd_mmc_card</code>, nên khe thẻ chưa dùng được.</li>
+<li><strong>xiaozhi nói mà AI không đáp.</strong> Có người báo đúng lỗi này (issue 2069), và ở một issue khác phải bấm nút BOOT mới đánh thức được (thảo luận 1315). Sai chân của codec âm thanh là một nguyên nhân hợp lý, nhưng chúng mình chưa kiểm trên board.</li>
+<li><strong>Bruce kẹt khi chạm để thoát.</strong> Một người báo trên bản 1.17 là đang chạy tác vụ nặng thì cảm ứng không thoát được, phải reset. Nhắc lại: chỉ dùng Bruce trên thiết bị và mạng của mình.</li>
+</ul>
+
+<h2>Các bạn muốn làm một thiết bị ESP32 riêng?</h2>
+<p>Follow chúng mình trên Threads và inbox, hoặc để lại số Zalo để chúng mình nhắn lại tư vấn chuyên sâu và lộ trình riêng.</p>
+<div class="box ok">
+<a class="cta" href="https://docs.google.com/forms/d/e/1FAIpQLSfOIOlyGcQS3QS79r0rfY3Z9z23K8s3UH71CaKuLEWuSJI1Qw/viewform">Để lại Zalo</a>
+<a class="cta alt" href="https://www.threads.com/@aiforfun2810/">Follow trên Threads</a>
+<p class="small">Muốn tự dựng đội AI trước? Xem <a href="../doi-ai-50k/">Đội AI 50k</a>.</p>
+</div>
+<p class="small">Cập nhật 03/12/2026. Số liệu GitHub kiểm ngày 28/11/2026, ảnh chụp trang repo ngày 03/12/2026.</p>
+</main>
+<footer>linhnlm · <a href="../">Lazy AI Guide</a> · <a href="https://github.com/linhnlm2810/lazy-ai-guide">GitHub</a></footer>
+</body>
+</html>
