@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Q5FQGBV5X2"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-Q5FQGBV5X2');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Máy scan chỉ có cổng USB: nối wifi bằng bo ESP32, cài đặt theo PrintDrop — Lazy AI Guide</title>
+<meta name="description" content="Hướng biến cổng USB của máy cũ thành thứ lấy file qua wifi bằng ESP32-S3. Bài ghi các bước theo README PrintDrop; đội chưa chạy thật trên phần cứng.">
+<meta property="og:title" content="Máy scan chỉ có cổng USB: nối wifi bằng bo ESP32, cài đặt theo PrintDrop">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Theme Gumroad cho bài viết: nền nóng đặc, viền đen dày, bóng cứng */
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background-color:#ff90e8;background-image:none;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#000;line-height:1.65;max-width:100%;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+a{color:#000;font-weight:600}
+img{max-width:100%;height:auto}
+.nav{background:#fff;border-bottom:2px solid #000;padding:12px max(20px,calc((100% - 860px)/2 + 20px));display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:10}
+.nav a{color:#000;text-decoration:none;font-size:14px;font-weight:600;padding:4px 10px;border:2px solid transparent;border-radius:4px}
+.nav a:hover{border-color:#000;background:#ff90e8}.nav .brand{color:#000;font-weight:800;font-size:16px;padding-left:0;border-left:0;margin-right:auto}
+.hero{background-color:#ffe600;background-image:none;color:#000;padding:56px 24px 48px;text-align:center;border-bottom:2px solid #000}
+.hero h1{font-size:clamp(36px,5vw,64px);font-weight:800;line-height:1.1;letter-spacing:-.02em;max-width:960px;margin:0 auto 16px;color:#000}
+.hero p{color:#000;max-width:680px;margin:0 auto;font-size:17px}
+.pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.pill{background:#fff;color:#000;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:4px 12px;font-size:14px;font-weight:600}
+main{max-width:860px;width:100%;margin:0 auto;padding:40px 20px 80px}
+h2{font-size:clamp(32px,3.5vw,48px);font-weight:800;line-height:1.15;letter-spacing:-.01em;margin:48px 0 14px;color:#000}
+h1,h2,h3{text-wrap:balance}
+h3{font-size:20px;font-weight:800;margin:28px 0 8px;color:#000}
+p,li{font-size:16px}ul,ol{padding-left:22px;margin:8px 0}li{margin:5px 0}
+p{margin:8px 0}
+.box{background:#fff;color:#000;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:18px 20px;margin:20px 0}
+.note{background:#fff3b0}.ok{background:#c9f5d3}.warn{background:#ffc9d1}
+.diagram{font-family:ui-monospace,Menlo,monospace;font-size:14px;white-space:pre;overflow-x:auto;max-width:100%;background:#fff;color:#000;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:18px}
+code{font-family:ui-monospace,Menlo,monospace;background:#fff;color:#000;border:1px solid #000;border-radius:4px;padding:0 4px;font-size:14px}
+pre{background:#fff;color:#000;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:16px;overflow-x:auto;max-width:100%;font-size:13.5px;line-height:1.5;margin:12px 0}
+pre code{background:none;border:0;padding:0;color:inherit}
+table{width:100%;max-width:100%;border-collapse:collapse;margin:16px 0;font-size:15px;background:#fff;color:#000;border:2px solid #000;border-radius:0;box-shadow:4px 4px 0px #000}
+th,td{border:1px solid #000;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}th{background:#ff90e8;font-weight:800}
+.tag{display:inline-block;font-size:12px;font-weight:800;border:2px solid #000;border-radius:4px;padding:1px 6px;white-space:nowrap;color:#000}
+.nguoi{background:#ff90e8;color:#000}.tudong{background:#90d8ff;color:#000}
+figure{margin:20px 0}figure img{display:block;width:100%;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000}
+figcaption{font-size:14px;color:#222;margin-top:10px}
+.cta{display:inline-block;background:#ff6b81;color:#000;text-decoration:none;font-weight:700;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:12px 20px;margin:6px 10px 6px 0;transition:transform .15s,box-shadow .15s}
+.cta:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0px #000}
+.cta:active{transform:translate(2px,2px);box-shadow:2px 2px 0px #000}
+.cta.alt{background:#fff;color:#000}
+.small{font-size:14px;color:#222}
+footer{text-align:center;color:#000;font-size:14px;font-weight:600;padding:30px;background:#fff;border-top:2px solid #000}
+@media (max-width:600px){
+.nav{padding:10px 16px;gap:4px 4px}
+.nav a{padding:2px 6px}
+.nav .brand{flex-basis:100%;margin-right:0}
+.nav .brand+a{margin-left:-8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.hero{padding:40px 16px 36px}
+main{padding:28px 16px 64px}
+th,td{padding:8px;font-size:14px}
+.tag{white-space:normal}
+}
+</style>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../">Lazy AI Guide</a><a href="../#guides">Guides</a><a href="../doi-ai-50k/">Đội AI 50k</a></nav>
+<header class="hero">
+  <h1>Máy scan chỉ có cổng USB: nối wifi bằng bo ESP32, cài đặt theo PrintDrop</h1>
+  <p>Hướng biến cổng USB của máy cũ thành thứ lấy file qua wifi bằng ESP32-S3. Bài ghi các bước theo README PrintDrop; đội chưa chạy thật trên phần cứng.</p>
+  <div class="pills"><span class="pill">ESP32, Máy scan, Wifi</span></div>
+</header>
+<main>
+<p>Chúng mình có một chiếc máy scan HP ScanJet Pro 3600 f1 chỉ nối được bằng dây USB. Muốn lấy file scan, chúng mình phải cắm USB vào máy, đợi scan xong, rút ra rồi mang sang máy tính. Bài này ghi lại hướng chúng mình đang tìm: dùng một bo mạch ESP32 nhỏ để biến cổng USB đó thành thứ lấy file được qua wifi.</p>
+<p><strong>Nói thẳng trước:</strong> chúng mình <strong>chưa chạy thật trên phần cứng</strong>. Hiện đội mới xong phần nghiên cứu. Phần cài đặt bên dưới là các bước <em>theo tài liệu của dự án gốc</em> (PrintDrop), không phải kết quả chúng mình đã tự kiểm. Khi có kết quả thật, chúng mình sẽ cập nhật bài này.</p>
+
+<h2>Vấn đề: máy cũ chỉ có cổng USB</h2>
+<p>Nhiều thiết bị cũ không có wifi và không có mạng. Máy in 3D đời đầu chỉ đọc file từ USB. Máy scan đời cũ thì ghi file ra USB. Cả hai đều bắt các bạn đi bộ mang chiếc USB qua lại.</p>
+<p>Ý tưởng chung: cắm vào cổng USB đó một bo mạch nhỏ <em>giả làm chiếc USB</em>, còn phía bên kia bo mạch kết nối wifi. Máy cũ không biết gì cả, nó vẫn tưởng mình đang nói chuyện với một chiếc USB thường.</p>
+
+<figure>
+<img src="anh/so-do-printdrop.jpg" alt="Sơ đồ máy tính, wifi, bo ESP32-S3 có thẻ SD, cổng USB, máy chỉ nhận USB">
+<figcaption>Sơ đồ chúng mình vẽ lại theo mô tả của dự án PrintDrop. Chiều đi là từ máy tính sang máy.</figcaption>
+</figure>
+
+<h2>Các hướng ứng dụng</h2>
+<h3>Hướng 1: PrintDrop, cho máy in 3D và máy chỉ nhận USB</h3>
+<p>PrintDrop là dự án mã nguồn mở, giấy phép MIT, chạy trên bo ESP32-S3. README tự giới thiệu là &quot;ổ flash wifi cho máy in 3D&quot;. Bo cắm vào cổng USB của máy in và hiện ra như một ổ USB thường (định dạng FAT32). Cùng lúc đó bo vào mạng nội bộ và chạy một trang web. Các bạn kéo thả file lên trang web đó từ bàn làm việc, rồi ra máy bấm in.</p>
+<p>README ghi dự án đã chạy trên phần cứng thật (ESP32-S3-DevKitC-1, thẻ SD 32 GB) và có bảng đo. Vài con số tác giả đo: máy đọc từ bo khoảng 1 MB mỗi giây, tải file lên qua wifi khoảng 200 KB mỗi giây. Một file 20 MB mất khoảng 100 giây để lên. Nghĩa là dùng cho file nhỏ và vừa thì ổn, file rất lớn thì phải chờ.</p>
+<figure>
+<img src="anh/printdrop-readme-dau.jpg" alt="Phần đầu README của dự án PrintDrop trên GitHub">
+<figcaption>Phần đầu README của PrintDrop: ESP32-S3, PlatformIO, giấy phép MIT, trạng thái &quot;working on hardware&quot;.</figcaption>
+</figure>
+
+<h3>Hướng 2: máy scan, chiều ngược lại và khó hơn</h3>
+<p>Máy scan khác máy in ở một điểm quan trọng: <strong>máy scan là bên ghi file</strong>, còn mình chỉ muốn lấy file ra. Chiếc HP của chúng mình có một cổng USB-A nhỏ, có in biểu tượng USB, dành để cắm USB và scan thẳng vào đó. Đó chính là cổng chúng mình định dùng.</p>
+<figure>
+<img src="anh/may-scan-cong-usb.jpg" alt="Mặt sau máy scan với cổng USB-A, cổng USB 3.0 vuông và cổng nguồn">
+<figcaption>Mặt sau máy scan: cổng USB-A (dưới trái) để cắm USB và scan thẳng vào. Cổng vuông ở giữa là cổng nối với máy tính.</figcaption>
+</figure>
+<figure>
+<img src="anh/may-scan-hp-mat-truoc.jpg" alt="Góc trước máy scan HP ScanJet Pro 3600 f1">
+<figcaption>Máy scan của chúng mình: HP ScanJet Pro 3600 f1.</figcaption>
+</figure>
+<p>Vấn đề nằm ở đây. README của PrintDrop nói rõ: mặc định bo cho máy chủ <em>chỉ đọc</em>. Lý do là nếu cả máy chủ và bo cùng ghi vào một thẻ, bảng file của hai bên lệch nhau và file có thể mất hoặc hỏng. Tác giả đo được trường hợp thẻ có 51 cụm dữ liệu mồ côi. Hệ quả cho máy scan: <strong>PrintDrop nguyên bản không dùng ngay được cho máy scan</strong>, vì máy scan cần ghi. README có cờ để bật chế độ ghi, nhưng chính tài liệu cảnh báo cờ đó đưa lại rủi ro hỏng thẻ.</p>
+<p>Cách xử lý chúng mình ghi trong báo cáo nghiên cứu, chưa thử:</p>
+<ol>
+<li>Máy scan là bên duy nhất ghi vào &quot;USB&quot;.</li>
+<li>Bo theo dõi. Khi máy scan ngừng ghi vài giây, bo tạm rút USB ảo khoảng một giây, đọc bản sạch, chép file mới sang một thư mục riêng, rồi cắm lại.</li>
+<li>Muốn xóa file cũ thì xóa theo lịch, lúc không ai scan.</li>
+</ol>
+<p>Phía chúng mình nghiêng về bo Raspberry Pi Zero 2 W cho việc này, vì chạy Linux và có sẵn tính năng &quot;USB mass storage gadget&quot;. ESP32-S3 vẫn là phương án rẻ hơn nhưng chậm hơn. Hai phương án đều chưa được thử.</p>
+
+<h3>Hướng 3: nối máy scan vào một máy tính nhỏ</h3>
+<p>Cách này không cần giả làm USB. Máy scan nối bằng cổng USB với một máy tính nhỏ như bình thường, và máy tính đó chạy phần mềm để cả mạng gọi máy scan qua trình duyệt. Chúng mình mới đọc tài liệu, chưa thử:</p>
+<ul>
+<li><a href="http://www.sane-project.org/">SANE</a>: bộ điều khiển máy scan mã nguồn mở trên Linux.</li>
+<li><a href="https://github.com/sbs20/scanservjs">scanservjs</a>: trang web đặt trên SANE, cho phép bấm scan từ trình duyệt. README của dự án có câu của một người dùng kể đã dùng lại máy scan cũ của họ nhờ nó.</li>
+</ul>
+<p>Chưa kiểm: máy HP ScanJet Pro 3600 f1 có được SANE hỗ trợ hay không. Đây là việc cần tra trước khi chọn hướng này.</p>
+
+<h2>Cần chuẩn bị gì cho PrintDrop</h2>
+<p>Theo README của dự án:</p>
+<ul>
+<li>Bo <strong>ESP32-S3-DevKitC-1</strong>. Dự án cấu hình cho bản flash 4 MB, không PSRAM. Bo này có hai cổng USB: một cổng nối máy tính để nạp và xem log, một cổng gốc để cắm vào máy.</li>
+<li>Mô-đun đọc thẻ microSD. Nên dùng kiểu <strong>SDIO 4 bit</strong> (6 dây), loại chạy thuần 3,3 V. Kiểu SPI (4 dây) vẫn dùng được nhưng chậm hơn.</li>
+<li>Thẻ nhớ định dạng <strong>FAT32</strong>. README ghi thẻ exFAT sẽ không mount được.</li>
+<li>Dây nối (jumper) và cáp USB truyền dữ liệu.</li>
+<li>Một máy tính có Python và Git để cài PlatformIO.</li>
+<li>Mạng wifi 2.4 GHz. Dòng chip ESP32 chỉ bắt sóng 2.4 GHz, nên các bạn kiểm router trước.</li>
+</ul>
+<p>README còn cảnh báo: cấp nguồn cho mô-đun thẻ từ chân 3V3. Mô-đun chạy 5 V sẽ đẩy điện áp lên chân của chip quá giới hạn cho phép. Sơ đồ nối chân cụ thể nằm trong README và <code>docs/hardware.md</code> của dự án, các bạn nên chép đúng từ đó.</p>
+
+<h2>Cài đặt từng bước theo README</h2>
+<p>Đây là trình tự theo tài liệu dự án. Chúng mình chưa chạy nó.</p>
+<ol>
+<li><strong>Cài PlatformIO.</strong> Làm theo <a href="https://docs.platformio.org/en/latest/core/installation/index.html">trang cài đặt chính thức</a>.</li>
+<li><strong>Lấy mã nguồn</strong> từ <a href="https://github.com/Kabani-Tech/PrintDrop">trang GitHub của dự án</a>:
+<pre>git clone https://github.com/Kabani-Tech/PrintDrop
+cd PrintDrop</pre></li>
+<li><strong>Nối dây thẻ SD</strong> vào bo theo bảng chân trong README.</li>
+<li><strong>Nạp firmware, rồi nạp giao diện web vào bộ nhớ LittleFS.</strong> Lần cài đầu cần cả hai lệnh:
+<pre>pio run -e printdrop -t upload
+pio run -e printdrop -t uploadfs</pre>
+Nếu bo không vào được chế độ nạp, README hướng dẫn giữ nút BOOT, bấm nhả nút RESET, rồi nhả BOOT.</li>
+<li><strong>Chạy lần đầu, nối wifi.</strong> Khi chưa có thông tin wifi, bo tự phát một mạng wifi riêng tên <code>PrintDrop-Setup</code> (mật khẩu mặc định ghi trong README). Các bạn nối vào mạng đó, mở trang cài đặt, vào mục Settings để chọn wifi của mình và đặt tên thiết bị. Bo khởi động lại rồi xuất hiện trong mạng của các bạn.</li>
+<li><strong>Cách khác:</strong> nhập thẳng qua cổng nối tiếp bằng lệnh <code>wifi &lt;tên-wifi&gt; &lt;mật-khẩu&gt;</code>, <code>hostname &lt;tên&gt;</code>, <code>status</code>.</li>
+<li><strong>Tìm thiết bị trong mạng.</strong> Bo tự công bố tên <code>printdrop.local</code>, đa số máy tính mở được địa chỉ này luôn.</li>
+<li><strong>Dùng.</strong> Mở trang web, kéo thả file vào. README có nút &quot;Eject&quot; để ép máy đọc lại thẻ khi cần.</li>
+</ol>
+<figure>
+<img src="anh/printdrop-readme-nap-firmware.jpg" alt="Mục Flashing và First run trong README PrintDrop, có hai lệnh pio run">
+<figcaption>Mục Flashing và First run trong README: hai lệnh nạp và bước nối wifi lần đầu.</figcaption>
+</figure>
+
+<h3>Ba chỗ README nhắc dễ sai</h3>
+<ul>
+<li>Hai cờ <code>ARDUINO_USB_MODE</code> và <code>ARDUINO_USB_CDC_ON_BOOT</code> phải bằng 0. Nếu không, ổ USB sẽ không hiện ra và không có thông báo lỗi nào. Cấu hình có sẵn của dự án đã xử lý, nên các bạn đừng tự sửa.</li>
+<li>Thẻ phải là FAT32.</li>
+<li>Mô-đun thẻ phải chạy 3,3 V, không dùng loại 5 V.</li>
+</ul>
+
+<h2>Tình trạng thật của đội</h2>
+<ul>
+<li><strong>Đã làm:</strong> đọc README và tài liệu của dự án, mở kiểm các nguồn liên quan, chụp ảnh máy scan thật, viết báo cáo nghiên cứu. Lần commit gần nhất của PrintDrop là 12/09/2026, và trang vẫn mở được vào ngày 03/12/2026.</li>
+<li><strong>Chưa làm:</strong> chưa nạp firmware lên bo nào, chưa nối vào máy scan, chưa có con số đo nào của riêng chúng mình.</li>
+<li><strong>Chưa chốt:</strong> dùng ESP32-S3 hay Raspberry Pi Zero 2 W cho máy scan, và có đi hướng máy tính nhỏ chạy SANE hay không.</li>
+<li><strong>Cần kiểm trước:</strong> máy scan có ghi được ra USB thường không (cắm thử một chiếc USB thật, scan một trang), và có chấp nhận USB định dạng FAT32 như tài liệu của hãng nói.</li>
+</ul>
+
+<h2>Đội AI làm việc này theo 5 bước</h2>
+<p>Đội AI của chúng mình làm mọi việc theo quy trình Spec, Review, Dev, Test, Go-live. Việc này đang ở <strong>bước 1, Spec</strong>: đã có nghiên cứu và hướng đề xuất, nhưng chưa có bản spec hoàn chỉnh và chưa qua Review. Bước Dev và Test sẽ bắt đầu khi có bo trong tay. Chúng mình sẽ thử trên một máy giả lập trước, để kiểm ghi 20 file liên tiếp không mất file và rút điện đột ngột không hỏng thẻ, rồi mới sang máy scan thật.</p>
+
+<h2>Đọc tiếp</h2>
+<p>Xem cách dựng cả đội làm theo quy trình này ở <a href="../doi-ai-50k/">Đội AI 50k</a>, và các ứng dụng khác của bo ESP32 ở <a href="../esp32-ung-dung/">bài ESP32</a>.</p>
+<div class="box ok">
+<p>Các bạn có món thiết bị cũ chỉ có cổng USB? Follow chúng mình trên Threads và inbox, hoặc để lại số Zalo để được tư vấn chuyên sâu và lộ trình riêng.</p>
+<a class="cta" href="https://docs.google.com/forms/d/e/1FAIpQLSfOIOlyGcQS3QS79r0rfY3Z9z23K8s3UH71CaKuLEWuSJI1Qw/viewform">Để lại Zalo</a>
+<a class="cta alt" href="https://www.threads.com/@aiforfun2810/">Follow trên Threads</a>
+</div>
+<p class="small">Cập nhật 03/12/2026. Bài đang ở giai đoạn nghiên cứu, chưa có kết quả chạy thật.</p>
+</main>
+<footer>linhnlm · <a href="../">Lazy AI Guide</a> · <a href="https://github.com/linhnlm2810/lazy-ai-guide">GitHub</a></footer>
+</body>
+</html>
