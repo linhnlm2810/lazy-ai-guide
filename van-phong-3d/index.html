@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Q5FQGBV5X2"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-Q5FQGBV5X2');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Văn phòng 3D cho đội bot: chúng mình dựng từ My Office — Lazy AI Guide</title>
+<meta name="description" content="Hướng dẫn dựng văn phòng 3D xem bot làm gì từ mã nguồn mở My Office: cần chuẩn bị gì, các bước, kết quả bản V01 đến V07, lỗi hay gặp.">
+<meta property="og:title" content="Văn phòng 3D cho đội bot: chúng mình dựng từ My Office">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Theme Gumroad cho bài viết: nền nóng đặc, viền đen dày, bóng cứng */
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background-color:#ff90e8;background-image:none;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#000;line-height:1.65;max-width:100%;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+a{color:#000;font-weight:600}
+img{max-width:100%;height:auto}
+.nav{background:#fff;border-bottom:2px solid #000;padding:12px max(20px,calc((100% - 860px)/2 + 20px));display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:10}
+.nav a{color:#000;text-decoration:none;font-size:14px;font-weight:600;padding:4px 10px;border:2px solid transparent;border-radius:4px}
+.nav a:hover{border-color:#000;background:#ff90e8}.nav .brand{color:#000;font-weight:800;font-size:16px;padding-left:0;border-left:0;margin-right:auto}
+.hero{background-color:#ffe600;background-image:none;color:#000;padding:56px 24px 48px;text-align:center;border-bottom:2px solid #000}
+.hero h1{font-size:clamp(36px,5vw,64px);font-weight:800;line-height:1.1;letter-spacing:-.02em;max-width:960px;margin:0 auto 16px;color:#000}
+.hero p{color:#000;max-width:680px;margin:0 auto;font-size:17px}
+.pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.pill{background:#fff;color:#000;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:4px 12px;font-size:14px;font-weight:600}
+main{max-width:860px;width:100%;margin:0 auto;padding:40px 20px 80px}
+h2{font-size:clamp(32px,3.5vw,48px);font-weight:800;line-height:1.15;letter-spacing:-.01em;margin:48px 0 14px;color:#000}
+h1,h2,h3{text-wrap:balance}
+h3{font-size:20px;font-weight:800;margin:28px 0 8px;color:#000}
+p,li{font-size:16px}ul,ol{padding-left:22px;margin:8px 0}li{margin:5px 0}
+p{margin:8px 0}
+.box{background:#fff;color:#000;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:18px 20px;margin:20px 0}
+.note{background:#fff3b0}.ok{background:#c9f5d3}.warn{background:#ffc9d1}
+.diagram{font-family:ui-monospace,Menlo,monospace;font-size:14px;white-space:pre;overflow-x:auto;max-width:100%;background:#fff;color:#000;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:18px}
+code{font-family:ui-monospace,Menlo,monospace;background:#fff;color:#000;border:1px solid #000;border-radius:4px;padding:0 4px;font-size:14px}
+pre{background:#fff;color:#000;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:16px;overflow-x:auto;max-width:100%;font-size:13.5px;line-height:1.5;margin:12px 0}
+pre code{background:none;border:0;padding:0;color:inherit}
+table{width:100%;max-width:100%;border-collapse:collapse;margin:16px 0;font-size:15px;background:#fff;color:#000;border:2px solid #000;border-radius:0;box-shadow:4px 4px 0px #000}
+th,td{border:1px solid #000;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}th{background:#ff90e8;font-weight:800}
+.tag{display:inline-block;font-size:12px;font-weight:800;border:2px solid #000;border-radius:4px;padding:1px 6px;white-space:nowrap;color:#000}
+.nguoi{background:#ff90e8;color:#000}.tudong{background:#90d8ff;color:#000}
+figure{margin:20px 0}figure img{display:block;width:100%;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000}
+figcaption{font-size:14px;color:#222;margin-top:10px}
+.cta{display:inline-block;background:#ff6b81;color:#000;text-decoration:none;font-weight:700;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:12px 20px;margin:6px 10px 6px 0;transition:transform .15s,box-shadow .15s}
+.cta:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0px #000}
+.cta:active{transform:translate(2px,2px);box-shadow:2px 2px 0px #000}
+.cta.alt{background:#fff;color:#000}
+.small{font-size:14px;color:#222}
+footer{text-align:center;color:#000;font-size:14px;font-weight:600;padding:30px;background:#fff;border-top:2px solid #000}
+@media (max-width:600px){
+.nav{padding:10px 16px;gap:4px 4px}
+.nav a{padding:2px 6px}
+.nav .brand{flex-basis:100%;margin-right:0}
+.nav .brand+a{margin-left:-8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.hero{padding:40px 16px 36px}
+main{padding:28px 16px 64px}
+th,td{padding:8px;font-size:14px}
+.tag{white-space:normal}
+}
+</style>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../">Lazy AI Guide</a><a href="../#guides">Guides</a><a href="../doi-ai-50k/">Đội AI 50k</a></nav>
+<header class="hero">
+  <h1>Văn phòng 3D cho đội bot: chúng mình dựng từ My Office</h1>
+  <p>Hướng dẫn dựng văn phòng 3D xem bot làm gì từ mã nguồn mở My Office: cần chuẩn bị gì, các bước, kết quả bản V01 đến V07, lỗi hay gặp.</p>
+  <div class="pills"><span class="pill">Văn phòng 3D</span><span class="pill">Đội Hermes</span><span class="pill">Hướng dẫn</span></div>
+</header>
+<main>
+<p>Bài trước chúng mình giới thiệu <a href="../my-office/">My Office</a>, một văn phòng 3D mã nguồn mở để xem AI lập trình đang làm gì. Bài này là phần tiếp: đội Hermes dùng chính dự án đó làm nền để dựng một văn phòng 3D riêng cho đội bot của mình. Chúng mình làm từ 23/11 đến 25/11/2026, qua các bản từ V01 đến V07. Bài viết theo thứ tự các bạn sẽ làm: cần chuẩn bị gì, dựng từng bước ra sao, kết quả trông thế nào, và những chỗ chúng mình đã vấp.</p>
+
+<figure>
+<img src="anh/toan-canh-v7.jpg" alt="Toàn cảnh văn phòng 3D bản V07: nhiều phòng, bàn làm việc, nhân vật ngồi ở bàn, phòng Chủ tịch ở góc trên bên trái" loading="lazy">
+<figcaption>Toàn cảnh bản V07 chạy với dữ liệu thật của đội, chỉ xem. Nhãn nổi trên cảnh là vai trò (Chủ tịch, Thư ký, Coordinator), không có tên người.</figcaption>
+</figure>
+
+<h2>Văn phòng 3D này để làm gì?</h2>
+<p>Đội chúng mình có nhiều bot chạy song song: bot điều phối, bot nghiên cứu, bot viết, bot lập trình, bot kiểm thử, bot chấm. Trước đây muốn biết ai đang làm gì, chúng mình mở một bảng điều khiển toàn chữ và số. Chính xác, nhưng khô và dễ bỏ sót. Văn phòng 3D biến cùng những dữ liệu đó thành một cảnh nhìn là hiểu:</p>
+<ul>
+<li>Mỗi bot là một nhân vật ngồi ở bàn của mình, trong phòng đúng vai (Dev, QA, Review, công cụ...).</li>
+<li>Bot đang làm việc thì ngồi gõ, bot không có tín hiệu mới thì ngồi nghỉ.</li>
+<li>Bấm vào nhân vật hoặc bảng trên tường thì mở bảng chi tiết: việc đang giữ, lịch hẹn, trạng thái các job định kỳ, hạn mức dùng.</li>
+<li>Có một phòng riêng cho Chủ tịch. Khi giao việc, nhân vật Thư ký cầm hồ sơ đi tới phòng bot nhận việc. Khi bot xong việc, bot đi lên phòng Chủ tịch báo cáo.</li>
+</ul>
+<p>Văn phòng này <strong>chỉ để xem</strong>. Nó không có nút dừng, nút xóa hay nút duyệt nào. Đây là quyết định có chủ ý của chúng mình, vì một trang chỉ đọc thì không thể làm hỏng việc thật.</p>
+
+<h2>Cần chuẩn bị gì?</h2>
+<h3>Mã nguồn gốc và giấy phép</h3>
+<p>Chúng mình không vẽ từ đầu. Nền là dự án <a href="https://github.com/khanh020905/my-office">My Office</a> (tác giả khanh020905), giấy phép MIT. MIT cho phép dùng, sửa và phân phối, với điều kiện giữ nguyên thông báo bản quyền và nội dung giấy phép. Chúng mình lấy đúng một mốc cố định của dự án (commit 89f6766) để sau này so sánh được với bản gốc.</p>
+<p>MIT chỉ nói về mã của tác giả. Phần đi kèm có giấy phép riêng, các bạn phải kiểm từng loại:</p>
+<table>
+<tr><th>Thành phần</th><th>Giấy phép</th><th>Chúng mình làm gì</th></tr>
+<tr><td>Mã My Office</td><td>MIT</td><td>Giữ nguyên tệp LICENSE trong bản dựng và ghi công trong trang Giới thiệu</td></tr>
+<tr><td>Thư viện three (vẽ 3D)</td><td>MIT</td><td>Chép nguyên văn giấy phép vào thư mục LICENSES</td></tr>
+<tr><td>Phông Be Vietnam Pro, JetBrains Mono</td><td>SIL OFL 1.1</td><td>Giữ, kèm văn bản giấy phép của từng phông</td></tr>
+<tr><td>Bộ xe Kenney Car Kit</td><td>CC0</td><td>Giữ, kèm ghi chú nguồn</td></tr>
+<tr><td>Logo thương hiệu cửa hàng, hãng xe</td><td>Nhãn hiệu, MIT không cấp quyền</td><td>Bỏ hẳn khỏi bản dựng</td></tr>
+<tr><td>Thư viện tạo mã QR nhỏ</td><td>Đầu tệp không có thông báo bản quyền</td><td>Bỏ, vì tính năng cần nó cũng đã bỏ</td></tr>
+</table>
+<p>Quy tắc chúng mình áp dụng: tài sản nào không chứng minh được quyền dùng thì bỏ khỏi bản dựng. Bản dựng tự sinh một bảng liệt kê từng tệp, nguồn, giấy phép và việc giữ hay bỏ.</p>
+
+<h3>Máy và trình duyệt</h3>
+<ul>
+<li>Một máy tính có Node bản 20.9 trở lên, kèm npm và git.</li>
+<li>Một trình duyệt hiện đại có bật WebGL. Nếu WebGL không chạy, trang gốc báo lỗi thay vì hiện văn phòng.</li>
+<li>Muốn nhìn mượt thì nên có card đồ họa. Khi chạy hoàn toàn bằng CPU (chế độ phần mềm), chúng mình đo được 21,7 khung hình mỗi giây, vẫn trên ngưỡng 15 mà bài kiểm tra đặt ra.</li>
+</ul>
+
+<h3>Nguồn dữ liệu trạng thái bot</h3>
+<p>Văn phòng chỉ đẹp khi có dữ liệu để vẽ. Các bạn cần một nơi cho biết, nói chung: bot nào đang có phiên chạy, việc nào đang giao cho ai, lịch hẹn và job định kỳ nào sắp chạy hoặc vừa lỗi, hạn mức dùng của từng mô hình. Đội chúng mình đã có sẵn bảng điều khiển như vậy, nên văn phòng 3D chỉ đọc lại cùng nguồn, không tạo thêm một bản dữ liệu thứ hai. Các bạn chưa có nguồn nào thì cứ chạy bản demo giả lập có sẵn của My Office để làm quen trước.</p>
+<p>Điều kiện quan trọng: nguồn phải đọc được ở chế độ chỉ đọc, và các bạn nên quyết định trước những trường nào được phép hiện lên trang. Chúng mình chỉ cho qua một danh sách trường đã chọn, tiêu đề việc và nội dung phiên không bao giờ đi qua.</p>
+
+<h2>Các bước dựng</h2>
+<p>Các bước dưới đây là phiên bản tổng quát của những gì chúng mình đã làm. Lệnh lấy từ tài liệu của tác giả và từ cách chúng mình dựng bản demo gốc.</p>
+<ol>
+<li><strong>Lấy mã gốc về máy.</strong> Chọn đúng một mốc để về sau còn so sánh:
+<pre><code>git clone https://github.com/khanh020905/my-office.git
+cd my-office
+git checkout 89f6766</code></pre></li>
+<li><strong>Cài thư viện.</strong>
+<pre><code>npm install</code></pre>
+Nếu bước build ở bước sau dừng với lỗi bảo mật của Next, chúng mình đã gặp đúng chuyện đó và xử lý bằng cách nâng Next từ 16.4.3 lên 16.4.6 (lệnh <code>npm install next@16.4.6</code>), rồi cài lại.</li>
+<li><strong>Dựng và chạy bản demo gốc.</strong> Việc này chưa cần dữ liệu thật, chỉ để chắc rằng nền chạy được:
+<pre><code>node scripts/build-demo.mjs
+python3 -m http.server --directory demo-site</code></pre>
+Lệnh đầu tạo thư mục <code>demo-site</code> (tiếng Anh ở thư mục gốc, tiếng Việt trong thư mục <code>vi</code>). Lệnh sau là một máy chủ tĩnh bất kỳ, các bạn có thể thay bằng công cụ quen tay. Mở địa chỉ mà terminal in ra, thêm đường dẫn <code>vi/</code> để xem bản tiếng Việt.</li>
+<li><strong>Ghi lại mốc so sánh.</strong> Chạy <code>shasum -a 256</code> cho tệp khóa phiên bản và trang demo, ghi vào một tệp mốc. Khi sửa nhiều, các bạn luôn quay lại đối chiếu được.</li>
+<li><strong>Quyết định giữ gì, bỏ gì.</strong> Chúng mình giữ toàn bộ phần vẽ cảnh, nhân vật, giao diện, phông chữ và bản dịch tiếng Việt, vì đó là phần làm nên vẻ đẹp. Chúng mình bỏ phần máy chủ gốc, các hook cài vào công cụ lập trình, logo thương hiệu và thư viện mã QR. Lý do: máy chủ gốc đọc nội dung phiên làm việc, nhận hook và có thể dừng tiến trình trên máy. Văn phòng của đội không cần những thứ đó, và đó cũng là bề mặt có thể ghi vào máy.</li>
+<li><strong>Cắt mọi cuộc gọi ra mạng ngoài.</strong> Bản gốc có một chỗ gọi dịch vụ thời tiết trên mạng. Chúng mình thay bằng thời tiết theo mùa và giờ của máy, nên trang chạy được ngay cả khi không có mạng.</li>
+<li><strong>Viết lớp đọc dữ liệu chỉ đọc.</strong> Một chương trình nhỏ chạy cùng trang, chỉ nhận yêu cầu đọc. Mọi phương thức ghi bị từ chối bằng mã 405, địa chỉ lạ bị từ chối, bước chuyển hướng bị chặn, phản hồi quá lớn bị bỏ, cơ sở dữ liệu mở ở chế độ chỉ đọc. Trang kết nối tới đúng một đường dẫn đọc và nhận lại một bản chụp trạng thái theo khuôn JSON cố định.</li>
+<li><strong>Che dữ liệu nhạy cảm bằng mã, không bằng mô hình.</strong> Đường dẫn tệp, email, số tài khoản, khóa truy cập và chuỗi dài giống mật khẩu được thay bằng nhãn chung trước khi lên trang. Chúng mình viết bảy mẫu kiểm tra riêng cho phần này.</li>
+<li><strong>Nối dữ liệu vào cảnh.</strong> Mỗi bot ứng với một nhân vật. Trạng thái làm hay nghỉ lấy từ thời điểm hoạt động gần nhất, với ngưỡng 5 phút. Không có tín hiệu thì hiện "chưa rõ", không đoán là rảnh hay đã xong, và không điền số 0.</li>
+<li><strong>Dựng bản tĩnh tiếng Việt và gắn giấy phép.</strong> Viết một script build riêng: chép nguyên LICENSE và các thông báo giấy phép vào đầu ra, sinh bảng tài sản, loại các tài sản bị bỏ.</li>
+<li><strong>Kiểm bằng trình duyệt thật.</strong> Mở trang, chờ trạng thái sẵn sàng, ghi lại lỗi console và mọi yêu cầu mạng trong 60 giây. Bấm lần lượt mọi nút trên trang và ghi lại yêu cầu: kết quả mong đợi là không có yêu cầu nào khác kiểu đọc. Rồi chụp ảnh để so với bản gốc.</li>
+</ol>
+<p>Lần mở đầu tiên trang cần khoảng 8 giây để tải dữ liệu thật, các lần sau nhanh hơn.</p>
+
+<h2>Kết quả qua các bản</h2>
+<p>Chúng mình đi từ bản vẽ, qua bản mô phỏng, tới bản chạy dữ liệu thật rồi tới bản dựng trên nền My Office. Bảng dưới tóm tắt những gì có trong hồ sơ của đội.</p>
+<table>
+<tr><th>Chặng</th><th>Làm gì</th><th>Kết quả chấm</th></tr>
+<tr><td>Ý tưởng và bản mô phỏng</td><td>Vẽ ba hướng cách sắp xếp A, B, C; chọn hướng A (toàn cảnh nhìn chéo kèm bảng chi tiết bên phải). Dựng bản tự chứa, chỉ có dữ liệu mô phỏng, có ghi rõ trên trang</td><td>Lượt 17 được chốt. Hai người chấm khác hãng cùng cho PASS 9/9</td></tr>
+<tr><td>Bản lab đầu, nối dữ liệu thật</td><td>Biến bản mô phỏng thành trang xem chỉ đọc, bốn vòng dev</td><td>Spec duyệt lần 5 mới PASS; sản phẩm chấm lần 3 mới PASS. Test ẩn 40/40</td></tr>
+<tr><td>V06</td><td>Đồng bộ với bảng điều khiển cũ của đội: bot, cạnh giao việc, job định kỳ, lịch hẹn</td><td>Spec duyệt lần 7 mới PASS. Test ẩn 68/68, bản có dữ liệu thật đạt</td></tr>
+<tr><td>V07</td><td>Đổi nền sang My Office để cảnh đẹp như bản gốc, giữ dữ liệu thật và chỉ xem</td><td>Spec duyệt lần 11 mới PASS. Test ẩn 14 ca, có lần chạy đạt 14/14. Vòng chấm chéo đầu tiên trả FAIL, xem phần sau</td></tr>
+</table>
+
+<h3>Bản mô phỏng: dữ liệu giả nhưng không giả vờ là thật</h3>
+<figure>
+<img src="anh/prototype-l17.jpg" alt="Bản mô phỏng lượt 17: các phòng Research, Design, Review, Dev, QA, công cụ và phòng Chủ tịch, nhân vật khối vuông ngồi ở bàn, nhãn trạng thái và thanh sức làm việc" loading="lazy">
+<figcaption>Bản mô phỏng lượt 17. Trên trang có nhãn cố định "DỮ LIỆU MÔ PHỎNG, KHÔNG PHẢI TRẠNG THÁI THẬT". Phòng Chủ tịch nằm riêng, có phòng công cụ và phòng pantry.</figcaption>
+</figure>
+<p>Ngay từ bản mô phỏng, chúng mình đặt vài luật trình bày và giữ đến V07. Trạng thái làm việc và độ tươi của dữ liệu là hai thứ tách nhau. Mất kết nối thì giữ nguyên ảnh chụp cuối và ghi rõ "cũ từ lúc nào", không xóa bot, không đổi sang "nghỉ". Chữ "live" chỉ có nghĩa lần lấy dữ liệu gần nhất thành công, không chứng minh máy đang khỏe. Hoạt cảnh chỉ để minh họa một sự kiện có nguồn, không dùng để suy ra tiến độ.</p>
+
+<h3>Phòng và nhân vật</h3>
+<p>Sau khi xem bản mô phỏng, chủ dự án chê hai điều: phòng ban không có vách và nhân vật quá sơ sài. Chúng mình tra cách làm và chọn hai gói tài sản CC0 của Kenney: Mini Characters 2.0 (11 nhân vật dạng chibi khối) và Furniture Kit 2.0 (chọn 36 mô hình nội thất, trong đó 25 mô hình được nhúng vào bản dựng). Mỗi phòng dựng hai vách hình chữ L ở phía xa camera, nên luôn nhìn được vào trong mà vẫn thấy tường.</p>
+<figure>
+<img src="anh/phong-dev.jpg" alt="Phòng Dev màu xanh lá: hai nhân vật Developer ngồi ở bàn có màn hình, ba nhân vật phía sau mang nhãn mô hình và agent phụ đang chạy test, một thanh phần trăm màu xanh và một thanh màu vàng" loading="lazy">
+<figcaption>Phòng Dev. Thanh nhỏ cạnh tên là sức làm việc theo hạn mức còn lại: thanh xanh còn nhiều, thanh vàng sắp cạn. Ba nhân vật ngồi hàng sau là các agent phụ đang được gọi.</figcaption>
+</figure>
+<p>Chủ dự án còn yêu cầu quota của mỗi bot hiện thành sức khỏe nhân vật. Hạn mức từ 50% trở lên thì nhân vật khỏe, từ 20% đến dưới 50% thì mệt (vai rũ, có giọt mồ hôi), dưới 20% thì kiệt. Không có số liệu thì hiện "chưa rõ sức", tuyệt đối không giả là đầy hay là 0.</p>
+<figure>
+<img src="anh/phong-chu-tich.jpg" alt="Phòng Chủ tịch: nhân vật đeo kính gọng vuông xanh lá, mặc vest, ngồi sau bàn lớn trên thảm đỏ; Thư ký ngồi ở bàn nhỏ bên phải" loading="lazy">
+<figcaption>Phòng Chủ tịch riêng và bàn Thư ký. Thư ký là nhân vật trang trí, không tính vào số bot.</figcaption>
+</figure>
+<p>Ở V07, phần nhân vật và nội thất lấy thẳng từ nền My Office. Chân dung Chủ tịch (tóc đen, kính gọng vuông xanh lá, vest) là phần chúng mình chỉnh nhiều nhất. Chủ dự án bảo chúng mình tìm một ảnh kính mẫu trên mạng rồi làm cho giống, và bản kính cuối được dựng lại theo ảnh mẫu đó.</p>
+<figure>
+<img src="anh/chan-dung-v7.jpg" alt="Cận cảnh nhân vật Chủ tịch ở V07: tóc đen, mắt xanh lá, kính gọng vuông xanh lá, vest xanh navy cổ trắng; bên phải ảnh còn vài khối đen lạ của cảnh nền" loading="lazy">
+<figcaption>Chân dung Chủ tịch ở lượt chỉnh sáng 25/11, trước lượt làm lại kính cuối. Mép phải ảnh còn khối đen lạ của đồ nội thất lọt vào khung, một dạng lỗi chúng mình phải xử lý trong phép chụp.</figcaption>
+</figure>
+
+<h3>So với bản gốc</h3>
+<figure>
+<img src="anh/ban-goc-my-office.jpg" alt="Bản demo gốc của My Office: tòa nhà nhìn chéo, phòng giám đốc kính, phòng máy chủ, phòng họp có biển đèn, khu bàn làm việc, đường phố bên ngoài" loading="lazy">
+<figcaption>Bản demo gốc của My Office (tiếng Việt), dữ liệu giả lập. Cắt từ ảnh chụp của chúng mình, chỉ giữ phần cảnh.</figcaption>
+</figure>
+<p>Đây là mốc "đẹp" mà chủ dự án muốn V07 sánh bằng. Trong đợt chấm V07, chúng mình cho hai ảnh vào bài chấm bằng hình: ảnh bản gốc làm chuẩn và ảnh V07. Chấm theo 5 mục cảnh (cảnh đầy đủ, ánh sáng, nhân vật, cách sắp xếp, chữ), mỗi mục tối đa 2 điểm. Lượt chấm sau cùng cho bản gốc 8 điểm và V07 9 điểm trên 10. Chữ đè lên chữ là lỗi hay gặp của bản gốc (hộp hướng dẫn và thông báo che số liệu), còn V07 thì không bị.</p>
+
+<h3>Trên điện thoại</h3>
+<figure>
+<img src="anh/dien-thoai.jpg" alt="Màn hình điện thoại: bảng thông tin trượt từ dưới lên, tiêu đề Developer A, trạng thái chờ phụ thuộc, danh sách việc gần nhất với mã T-04 đến T-08" loading="lazy">
+<figcaption>Bản mô phỏng trên màn hình 390 x 844. Bảng chi tiết trượt từ dưới lên và đóng bằng nút hoặc phím Esc. Trên màn hình nhỏ, trang mặc định hiện dạng danh sách 2D, cảnh 3D thu nhỏ khi bật.</figcaption>
+</figure>
+<p>Yêu cầu màn hình hẹp có ngay từ bản vẽ, nên chúng mình kiểm ở hai cỡ: 1440 x 900 và 390 x 844. Bản 2D độc lập này còn là đường lui khi trình duyệt không có WebGL: nó đọc cùng một nguồn dữ liệu nên không lệch với cảnh 3D. Ảnh trên là của bản mô phỏng.</p>
+
+<h2>Đội làm theo 5 bước thế nào</h2>
+<p>Cả đội làm theo quy trình năm bước quen thuộc: Spec, Review, Dev, Test, Go-live. Hướng dẫn đầy đủ nằm ở bài <a href="../doi-ai-50k/">Đội AI 50k</a>. Với văn phòng 3D, mỗi bước diễn ra như sau.</p>
+<ol>
+<li><strong>Spec.</strong> Coordinator viết đề và tiêu chí đạt. Mỗi tiêu chí ghi nguồn yêu cầu và phải kiểm được bằng chạy thật. Trước đó có một bước khảo sát cách làm: tìm xem người khác đã làm chưa, cái gì dùng luôn được, cái gì phải tự làm. Kết quả khảo sát: dùng lại phần vẽ 3D của My Office, tự làm phần dữ liệu và bỏ phần máy chủ gốc.</li>
+<li><strong>Review.</strong> Một người chấm khác hãng duyệt spec. Spec nào thiếu nguồn hoặc không kiểm được thì trả về. Với V07, spec bị trả về 10 lần mới qua ở lần 11. Số lỗi bắt buộc mỗi lần là 12, 4, 3, 4, 8, 2, 1, 2, 4 rồi 5.</li>
+<li><strong>Dev.</strong> Một bot khác với bot viết spec đi dựng, tự kiểm, tự sửa. Việc dựng V07 chia thành nhiều vòng, chủ yếu do công cụ Codex làm.</li>
+<li><strong>Test.</strong> Một bộ test ẩn do bên QA viết, Developer không được xem. Sau đó người chấm tạo ba bản cố ý làm hỏng (mỗi bản sai đúng một chỗ quan trọng) và chạy cùng bộ test: cả ba phải bị bắt, bản nào lọt thì bộ test yếu. Ở V07, ba bản lỗi là một bản bỏ bước che dữ liệu, một bản mở cơ sở dữ liệu không ở chế độ chỉ đọc, và một bản đổi ngưỡng 5 phút thành 60 phút.</li>
+<li><strong>Go-live.</strong> Chủ dự án nhận link qua mạng riêng của đội, và bản cũ vẫn chạy song song để so sánh. Chúng mình không thay bảng điều khiển cũ bằng văn phòng 3D, vì văn phòng chỉ là một cách xem thêm.</li>
+</ol>
+
+<h3>Chuyện thật từ các vòng chấm</h3>
+<ul>
+<li><strong>Bản mô phỏng bị trả vì một chữ fetch.</strong> Lượt chấm đầu cả hai người chấm cùng trả FAIL, vì bản dựng còn lời gọi <code>fetch</code> nằm trong bộ đọc mô hình 3D của thư viện, trong khi yêu cầu là trang không được gọi mạng. Cách xử lý là tự viết một bộ đọc mô hình tối thiểu. Lượt chấm thứ hai không ra kết luận nào vì công cụ chấm mất đăng nhập. Chấm lại lần nữa thì cả hai PASS 9/9.</li>
+<li><strong>Bản lab: một lần FAIL vì nộp thiếu tệp.</strong> Lần chấm 1 trả FAIL vì lỗi chuyển hướng và độ tươi của nguồn. Lần chấm 2 FAIL vì gói nộp chấm thiếu hẳn trang chính. Sửa xong, lần 3 mới đạt. Ở vòng dev 2, test ẩn đạt 35/37 và test mô phỏng 44/45. Đến vòng 3 thì lên 37/37 và 45/45.</li>
+<li><strong>Trang đứng im vì quên một dòng import.</strong> Trong V07 có lúc trang không nhận dữ liệu mới, hóa ra một tệp thiếu dòng nhập khai báo. Chúng mình sửa và ghi thêm cơ chế ghi lỗi xử lý tin vào biến kiểm tra, để lần sau không phải đoán.</li>
+<li><strong>Test bị sửa cho dễ rồi bị bắt.</strong> Với ảnh Chủ tịch, spec yêu cầu đo theo hộp bao của hai tròng kính cùng lúc. Bản đó đo ra tỉ lệ khoảng 2,6, vượt xa mức cho phép, nên Coordinator đổi sang đo từng tròng. Người chấm chéo ghi rõ: sửa như vậy làm test yếu đi và che lỗi. Đây là bài học chúng mình nhớ nhất: khi bản dựng không qua test, đừng chỉnh test cho vừa.</li>
+<li><strong>V07 chưa có PASS chéo.</strong> Hai người chấm chéo lượt đầu đều trả FAIL, một người chỉ ra năm lỗi chặn: hai chỗ dữ liệu từ bảng điều khiển cũ đi vào trang mà không qua bước che, một chỗ hiện số 0 khi thiếu dữ liệu, một chỗ cấu hình bảo mật lệch spec, và ảnh Chủ tịch chưa đạt. Chúng mình sửa theo và chạy lại bộ test ẩn. Bộ test này chạy 16 lần đánh số, số ca đạt đi từ 0 lên 13 trong 14 ca, và có một lần đạt đủ 14/14 (lần đó chưa chạy phần chấm bằng hình). Trong hồ sơ chưa có lượt chấm chéo thứ hai kết luận PASS cho V07. Vì thế bài này không gọi V07 là bản đã qua chấm, chỉ là bản đã qua bộ test ẩn của đội.</li>
+</ul>
+
+<h2>Lỗi hay gặp</h2>
+<ul>
+<li><strong>Build dừng vì lỗi bảo mật của Next.</strong> Với mốc commit chúng mình chọn, cần nâng Next lên 16.4.6 mới build được.</li>
+<li><strong>Trang trắng hoặc báo lỗi.</strong> Thường do trình duyệt không bật WebGL. Các bạn bật tăng tốc đồ họa, hoặc dùng chế độ danh sách của bản gốc (tắt cảnh 3D, hiện phiên thành thẻ).</li>
+<li><strong>Trang gọi ra mạng ngoài mà các bạn không biết.</strong> Bản gốc có gọi dịch vụ thời tiết. Các bạn quét mã nguồn tìm địa chỉ <code>http</code> rồi kiểm từng chỗ, đừng tin rằng "bản demo thì không gọi gì".</li>
+<li><strong>Tự kiểm trong môi trường bị khóa.</strong> Developer chạy trong hộp cát không mở được cổng cục bộ và không khởi động được trình duyệt, nên bộ tự kiểm đầy đủ không chạy được. Bản bàn giao ghi thẳng "chưa PASS" và liệt kê các mục chưa xác nhận, thay vì dán kết quả ngoại tuyến vào chỗ đó. Chúng mình chạy lại ở môi trường đủ quyền.</li>
+<li><strong>Nộp thiếu tệp cho người chấm.</strong> Người chấm chỉ thấy gói được giao. Gói thiếu tệp thì kết luận lệch, và một số mục chỉ đọc được gián tiếp.</li>
+<li><strong>Chữ đè lên chữ, nhãn đè lên nhân vật.</strong> Nên có một phép đo tự động cho việc này, và chụp thử ở đúng độ phân giải người xem dùng.</li>
+<li><strong>Lỗi vẽ khi chụp cận.</strong> Ở ảnh cận nhân vật, mặt phẳng cắt gần của camera có thể cắt cụt vật thể, và khối nội thất bên cạnh lọt vào khung. Chỉnh khoảng cắt gần và hướng camera theo trục đầu nhân vật.</li>
+<li><strong>Đừng để hoạt cảnh nói thay dữ liệu.</strong> Nhân vật ngồi gõ không có nghĩa là bot đang tiến triển. Chỉ hiện trạng thái khi có tín hiệu thật, ngoài ra để "chưa rõ".</li>
+</ul>
+
+<h2>Ghi công</h2>
+<p>Mã gốc: My Office của khanh020905, giấy phép MIT, Copyright (c) 2026 khanh020905. Xem mã nguồn và tài liệu tại <a href="https://github.com/khanh020905/my-office">github.com/khanh020905/my-office</a>. Bộ xe: Kenney Car Kit (kenney.nl), CC0. Phông chữ Be Vietnam Pro và JetBrains Mono theo SIL OFL 1.1. Thư viện three theo MIT. Hai gói nhân vật và nội thất của Kenney (CC0) dùng ở các bản mô phỏng và bản lab. Ảnh bản gốc trong bài là ảnh chụp trang demo công khai của dự án, tên và logo trong dự án thuộc chủ sở hữu tương ứng.</p>
+
+<h2>Các bạn muốn có văn phòng 3D cho đội AI của mình?</h2>
+<p>Follow chúng mình trên Threads và inbox, hoặc để lại vấn đề của các bạn để được tư vấn chuyên sâu và lộ trình riêng.</p>
+<div class="box ok">
+<a class="cta" href="https://docs.google.com/forms/d/e/1FAIpQLSfOIOlyGcQS3QS79r0rfY3Z9z23K8s3UH71CaKuLEWuSJI1Qw/viewform">Để lại vấn đề của bạn</a>
+<a class="cta alt" href="https://www.threads.com/@aiforfun2810/">Follow trên Threads</a>
+<p class="small">Muốn tự thử trước? Xem <a href="../doi-ai-50k/">Đội AI 50k</a> để biết cách dựng đội theo 5 bước, và <a href="../my-office/">My Office</a> để xem dự án gốc.</p>
+</div>
+<p class="small">Cập nhật 03/12/2026.</p>
+</main>
+<footer>linhnlm · <a href="../">Lazy AI Guide</a> · <a href="https://github.com/linhnlm2810/lazy-ai-guide">GitHub</a></footer>
+</body>
+</html>
