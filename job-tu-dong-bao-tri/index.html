@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-Q5FQGBV5X2"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-Q5FQGBV5X2');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job tự động: tạo thì dễ, nuôi mới khó — Lazy AI Guide</title>
+<meta name="description" content="Từ cron đầu tiên đến 62 phiếu job, lỗi do dữ liệu bị dời chỗ, và bộ giám sát chúng mình đang dựng: dead-man, ngưỡng lỗi, báo đã ổn lại.">
+<meta property="og:title" content="Job tự động: tạo thì dễ, nuôi mới khó">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Theme Gumroad cho bài viết: nền nóng đặc, viền đen dày, bóng cứng */
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background-color:#ff90e8;background-image:none;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#000;line-height:1.65;max-width:100%;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+a{color:#000;font-weight:600}
+img{max-width:100%;height:auto}
+.nav{background:#fff;border-bottom:2px solid #000;padding:12px max(20px,calc((100% - 860px)/2 + 20px));display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;position:sticky;top:0;z-index:10}
+.nav a{color:#000;text-decoration:none;font-size:14px;font-weight:600;padding:4px 10px;border:2px solid transparent;border-radius:4px}
+.nav a:hover{border-color:#000;background:#ff90e8}.nav .brand{color:#000;font-weight:800;font-size:16px;padding-left:0;border-left:0;margin-right:auto}
+.hero{background-color:#ffe600;background-image:none;color:#000;padding:56px 24px 48px;text-align:center;border-bottom:2px solid #000}
+.hero h1{font-size:clamp(36px,5vw,64px);font-weight:800;line-height:1.1;letter-spacing:-.02em;max-width:960px;margin:0 auto 16px;color:#000}
+.hero p{color:#000;max-width:680px;margin:0 auto;font-size:17px}
+.pills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.pill{background:#fff;color:#000;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:4px 12px;font-size:14px;font-weight:600}
+main{max-width:860px;width:100%;margin:0 auto;padding:40px 20px 80px}
+h2{font-size:clamp(32px,3.5vw,48px);font-weight:800;line-height:1.15;letter-spacing:-.01em;margin:48px 0 14px;color:#000}
+h1,h2,h3{text-wrap:balance}
+h3{font-size:20px;font-weight:800;margin:28px 0 8px;color:#000}
+p,li{font-size:16px}ul,ol{padding-left:22px;margin:8px 0}li{margin:5px 0}
+p{margin:8px 0}
+.box{background:#fff;color:#000;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:18px 20px;margin:20px 0}
+.note{background:#fff3b0}.ok{background:#c9f5d3}.warn{background:#ffc9d1}
+.diagram{font-family:ui-monospace,Menlo,monospace;font-size:14px;white-space:pre;overflow-x:auto;max-width:100%;background:#fff;color:#000;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:18px}
+code{font-family:ui-monospace,Menlo,monospace;background:#fff;color:#000;border:1px solid #000;border-radius:4px;padding:0 4px;font-size:14px}
+pre{background:#fff;color:#000;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:16px;overflow-x:auto;max-width:100%;font-size:13.5px;line-height:1.5;margin:12px 0}
+pre code{background:none;border:0;padding:0;color:inherit}
+table{width:100%;max-width:100%;border-collapse:collapse;margin:16px 0;font-size:15px;background:#fff;color:#000;border:2px solid #000;border-radius:0;box-shadow:4px 4px 0px #000}
+th,td{border:1px solid #000;padding:10px 12px;text-align:left;vertical-align:top;overflow-wrap:break-word}th{background:#ff90e8;font-weight:800}
+.tag{display:inline-block;font-size:12px;font-weight:800;border:2px solid #000;border-radius:4px;padding:1px 6px;white-space:nowrap;color:#000}
+.nguoi{background:#ff90e8;color:#000}.tudong{background:#90d8ff;color:#000}
+figure{margin:20px 0}figure img{display:block;width:100%;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000}
+figcaption{font-size:14px;color:#222;margin-top:10px}
+.cta{display:inline-block;background:#ff6b81;color:#000;text-decoration:none;font-weight:700;border:2px solid #000;border-radius:4px;box-shadow:4px 4px 0px #000;padding:12px 20px;margin:6px 10px 6px 0;transition:transform .15s,box-shadow .15s}
+.cta:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0px #000}
+.cta:active{transform:translate(2px,2px);box-shadow:2px 2px 0px #000}
+.cta.alt{background:#fff;color:#000}
+.small{font-size:14px;color:#222}
+footer{text-align:center;color:#000;font-size:14px;font-weight:600;padding:30px;background:#fff;border-top:2px solid #000}
+@media (max-width:600px){
+.nav{padding:10px 16px;gap:4px 4px}
+.nav a{padding:2px 6px}
+.nav .brand{flex-basis:100%;margin-right:0}
+.nav .brand+a{margin-left:-8px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.hero{padding:40px 16px 36px}
+main{padding:28px 16px 64px}
+th,td{padding:8px;font-size:14px}
+.tag{white-space:normal}
+}
+</style>
+</head>
+<body>
+<nav class="nav"><a class="brand" href="../">Lazy AI Guide</a><a href="../#guides">Guides</a><a href="../doi-ai-50k/">Đội AI 50k</a></nav>
+<header class="hero">
+  <h1>Job tự động: tạo thì dễ, nuôi mới khó</h1>
+  <p>Từ cron đầu tiên đến 62 phiếu job, lỗi do dữ liệu bị dời chỗ, và bộ giám sát chúng mình đang dựng: dead-man, ngưỡng lỗi, báo đã ổn lại.</p>
+  <div class="pills"><span class="pill">Job tự động</span><span class="pill">Bảo trì</span><span class="pill">Dashboard giám sát</span></div>
+</header>
+<main>
+<p>Ai mới làm quen với AI cũng có một khoảnh khắc sướng như nhau: bảo AI viết một job chạy tự động, rồi sáng hôm sau thấy nó làm xong thật. Bài này kể tiếp phần ít ai kể, là chuyện gì xảy ra với những job đó sau vài tuần. Số liệu trong bài đếm từ sổ job thật của đội chúng mình đến ngày 09/12/2026. Phần giám sát mới là đề xuất chúng mình đang làm, chưa phải thứ đã chạy xong, và bài sẽ ghi rõ chỗ nào là đã có, chỗ nào là chưa.</p>
+
+<h2>1. Cron đầu tiên: sướng thật</h2>
+<p>Hầu hết mọi người bắt đầu giống nhau. Các bạn nói với AI một câu đại loại &quot;mỗi sáng đọc giúp mình mấy trang báo, tóm tắt thành năm dòng rồi gửi vào chat&quot;. AI viết một đoạn script, đặt một dòng lịch (người ta gọi là <strong>cron</strong>, tức một lời hẹn giờ cho máy tính), và sáng hôm sau bản tóm tắt nằm sẵn đó. Các bạn chưa làm gì cả. Cảm giác này rất dễ nghiện.</p>
+<p>Đây cũng là lý do hầu hết người mới dùng AI đều tạo job tự động trước tiên. Nó rẻ, nó thấy kết quả ngay, và nó cho cảm giác mình có một trợ lý thật. Chúng mình cũng vậy. Nhưng có một điều lúc đó chưa ai nghĩ tới: một job chạy được hôm nay không có nghĩa là nó sẽ chạy được sau ba tháng.</p>
+
+<h2>2. Job nhiều lên, không ai nhớ bảo trì</h2>
+<p>Sau job đầu tiên là job thứ hai, rồi thứ ba. Việc nào lặp lại cũng đáng đưa vào một cái hẹn giờ. Mỗi job tạo ra chỉ mất vài phút, nên chẳng ai thấy cần ghi chép.</p>
+<p>Chúng mình đếm lại bằng sổ job của đội. Phiếu đầu tiên tạo vào tháng 9. Đến ngày 09/12 sổ có 62 phiếu, trong đó 47 phiếu đang mở. Trong số 47 phiếu đó có 31 job của Hermes cron, 10 dòng crontab, 4 job launchd và 2 loại khác. Tức là lịch hẹn nằm ở ba nơi khác nhau, mỗi nơi xem và sửa theo một cách riêng.</p>
+<figure><img src="anh/so-job-theo-thang.jpg" alt="Biểu đồ số phiếu job cộng dồn theo tháng tạo: 4, 27, 53, 59, kèm bảng 62 phiếu trong sổ, 47 đang mở, 15 đã đóng" loading="lazy"><figcaption>Số phiếu job cộng dồn theo tháng tạo, đếm từ sổ job của đội. Ba phiếu cũ không ghi ngày tạo nên chưa nằm trong các cột.</figcaption></figure>
+<p>Nhìn biểu đồ, tháng 10 và tháng 11 mỗi tháng thêm hơn hai mươi phiếu. Tạo job nhanh đến mức việc dọn dẹp không theo kịp. Và nếu các bạn chỉ tạo mà không ghi, các bạn sẽ không biết mình đang có bao nhiêu job, chạy ở đâu, gửi kết quả cho ai.</p>
+<p>Chúng mình có một mẹo nhỏ để không đi tới chỗ đó: <strong>job cũng phải đi theo quy trình năm bước</strong> Spec, Review, Dev, Test, Go-live như phần mềm. Ở job, &quot;spec&quot; là một tờ phiếu tám dòng (việc gì, chạy lúc nào, loại job, model nào, kết quả gửi đâu, lỗi gửi đâu, dữ liệu có nhạy cảm không, cách chứng minh đã làm xong). &quot;Review&quot; là một người khác đọc phiếu. &quot;Dev&quot; là viết script. &quot;Test&quot; là chạy thử thật, kể cả cố ý làm hỏng một điều kiện để xem cảnh báo có tới không. &quot;Go-live&quot; là lần chạy theo lịch đầu tiên, có người mở kết quả ra xem. Thiếu phiếu thì job sinh ra không ai biết, và đó chính là chỗ job bắt đầu thành &quot;mồ côi&quot;.</p>
+
+<h2>3. Rồi lỗi bắt đầu phát sinh</h2>
+<p>Job không tự hỏng vì code của nó tệ. Phần lớn hỏng vì <strong>thứ nó dựa vào đã bị thay đổi</strong> mà không ai báo cho nó biết. Một job viết vào lúc dữ liệu nằm ở một chỗ, đến khi dữ liệu dọn sang chỗ khác, job vẫn cứ đi tìm chỗ cũ.</p>
+<p>Ví dụ dễ hình dung (đây là ví dụ minh họa chung, các bạn gặp ở bất kỳ ai dùng cron): một job đọc file ở thư mục cũ, một hôm các bạn đổi tên thư mục cho gọn, hôm sau job báo không tìm thấy file. Hoặc job ghi vào một ổ ngoài, nhưng sáng nay máy khởi động mà ổ chưa kịp gắn, nên job ghi vào đâu đó không ai ngờ. Hoặc job cần đăng nhập vào một dịch vụ, phiên đăng nhập hết hạn, và job cứ chạy mà không làm được gì. Chuyện này đã xảy ra thật với một job của chúng mình: nó chuyển từ crontab sang trình hẹn giờ khác vì crontab không đọc được phiên đăng nhập đã lưu trong máy, và trước khi chuyển nó đã lỗi 148 lần trong hai ngày. Một job khác thì phải tạm dừng vì trình duyệt nó dùng đã mất đăng nhập từ hôm trước.</p>
+<p>Khi đo lại hiện trạng ngày 09/12, chúng mình thấy những lỗi đã gặp đều rơi vào bốn nhóm:</p>
+<ol>
+<li><strong>Hai bảng tính trạng thái riêng nên lệch nhau.</strong> Hai nơi cùng nhìn một job, mỗi nơi tự tính, nên cùng một job mà bảng này báo ổn, bảng kia báo lỗi. Chuyện này xảy ra rõ nhất ở những dòng lịch đã tạm dừng kèm ghi chú: mỗi bảng đọc ghi chú theo một kiểu nên ra hai kết quả khác nhau.</li>
+<li><strong>Đếm lỗi liên tiếp dựa vào một cơ sở dữ liệu chỉ giữ khoảng 1000 lượt chạy.</strong> Lịch sử cũ bị cắt đi thì số lần lỗi liên tiếp bị đếm sai.</li>
+<li><strong>Không có ai báo khi job không chạy.</strong> Hệ giám sát chỉ báo khi job chạy mà lỗi. Job im lặng, tức là lịch mất, máy ngủ hay job bị tắt, thì không có gì để báo.</li>
+<li><strong>Ồn.</strong> Một sự cố như mất đăng nhập hay ổ chưa gắn sinh ra nhiều tin cùng lúc, và lỗi thoáng qua cũng báo đỏ. Đọc nhiều tin đỏ quá, các bạn sẽ bắt đầu bỏ qua cả tin đỏ thật.</li>
+</ol>
+<p>Với máy chạy ổ ngoài như của chúng mình, còn một chuyện nữa: rút ổ ra là mọi job phụ thuộc vào ổ cùng lỗi. Vì vậy riêng job health check được đặt ở ngoài ổ ngoài, để khi ổ mất thì ít nhất nó vẫn còn báo được.</p>
+
+<h2>4. Bảo trì đầu tiên: tắt bớt</h2>
+<p>Trước khi dựng thêm giám sát, chúng mình làm việc ngược với bản năng: <strong>tắt bớt</strong>. Thêm một lớp giám sát lên một đống job vô dụng chỉ làm đống đó khó dọn hơn.</p>
+<p>Chúng mình dùng ba tiêu chí để quyết định một job nên tắt hay không:</p>
+<ul>
+<li><strong>Chạy dày mà không ai đọc kết quả.</strong> Một job chạy năm phút một lần, nhưng không có ai mở kết quả của nó ra xem, thì nó chỉ tốn chạy.</li>
+<li><strong>Trùng việc với một lớp giám sát khác.</strong> Hai thứ cùng kiểm một điều thì giữ một.</li>
+<li><strong>Chỉ sinh tin báo ồn.</strong> Job báo nhiều nhưng không dẫn tới việc nào cần làm.</li>
+</ul>
+<p>Sổ job cho chúng mình thấy dọn dẹp thật trông thế nào. Hiện có 15 phiếu đã đóng và 13 trong đó có ghi lý do. Nhiều nhất là job một lần đã chạy xong (7 phiếu). Số còn lại là job trùng việc với job khác, job đã được thay bằng cách làm mới, hoặc job không còn dùng vì mất đăng nhập. Ngoài ra có 5 phiếu đang tạm dừng, cả 5 đều có ghi chú vì sao dừng. Nhưng chúng mình cũng nhận ra một chỗ yếu: ghi chú đó là một đoạn chữ tự do, và không phiếu nào có <strong>ngày xem lại</strong>. Job dừng mà không có ngày xem lại thì rất dễ dừng mãi mà không ai nhớ.</p>
+<p>Trong bản đề xuất quy hoạch lại job, chúng mình còn liệt kê bốn job chết lâu, tức là có lịch nhưng không còn tạo ra thứ gì có ích. Bốn job này đang nằm trong diện đề xuất đóng, chờ chủ dự án duyệt, chưa đóng.</p>
+<p>Còn một điểm rất đáng nói: lớp giám sát nhiều quá cũng là một dạng sprawl. Hiện nay chúng mình có bảy lớp giám sát chồng nhau: một thẻ cảnh báo quét năm phút, một health check ba mươi phút, một lớp giám sát luật làm việc mỗi giờ, một tổng kết cuối ngày, một rà soát tuần, một script kiểm cấu hình job, và hai bảng dashboard. Một sự cố có thể bị bảy lớp này báo bảy lần theo bảy cách.</p>
+<figure><img src="anh/bay-lop-gop-ba.jpg" alt="Sơ đồ 7 lớp giám sát chồng nhau được đề xuất gộp còn 3 lớp: quét 5 phút, tổng kết cuối ngày, rà soát Chủ nhật" loading="lazy"><figcaption>Đề xuất gộp bảy lớp còn ba lớp. Đây là đề xuất chúng mình đang chờ duyệt, chưa triển khai.</figcaption></figure>
+<p>Đề xuất của chúng mình: lớp thứ nhất là quét mỗi năm phút, lo báo lỗi, báo trễ và báo đã ổn lại. Lớp thứ hai là tổng kết cuối ngày, kèm vài việc tự sửa sổ sách an toàn. Lớp thứ ba là rà soát Chủ nhật, đưa ra những thứ nên đóng hoặc nâng cấp. Lớp giám sát luật làm việc giữ riêng vì mục đích khác. Hai bảng dashboard chỉ để xem, và cùng đọc một sổ job.</p>
+
+<h2>5. Dựng health check và bộ kiểm soát lỗi</h2>
+<p>Sau khi tắt bớt, phần việc còn lại là làm sao để lần sau job hỏng thì mình biết, mà không bị ngập trong tin báo. Chúng mình học cách làm của các công cụ có sẵn rồi mới tự làm phần còn thiếu. Những ý dưới đây là các điều chúng mình đã mở đọc và kiểm, kèm nguồn ở cuối bài.</p>
+
+<h3>Dashboard job cần cho các bạn thấy gì</h3>
+<p>Một dashboard job tốt không phải là một bảng đẹp. Nó phải trả lời được bốn câu hỏi:</p>
+<ol>
+<li><strong>Job nào đang lỗi?</strong> Kèm lần tốt cuối là khi nào, lỗi mấy lượt liên tiếp, và nguyên nhân dự đoán.</li>
+<li><strong>Job nào không chạy?</strong> Đây là phần hay bị bỏ sót nhất. Cách làm chuẩn gọi là <strong>dead-man switch</strong>, nghĩa là công tắc người chết: job phải &quot;ping&quot; một lần mỗi khi chạy xong, nếu quá giờ hẹn cộng thêm một khoảng chờ mà không có ping thì hệ thống báo. Healthchecks, một công cụ mã nguồn mở giấy phép BSD-3, làm đúng như vậy, với ba trạng thái Up, Late, Down.</li>
+<li><strong>Job nào dừng lâu mà không ghi lý do?</strong> Mỗi job tạm dừng phải có lý do và ngày xem lại. Quá ngày thì đưa ra trong buổi rà soát để chọn: bật lại, sửa, hoặc đóng.</li>
+<li><strong>Sổ job có lệch với thực tế không?</strong> So danh sách trong sổ với những gì máy thật đang giữ: crontab, job launchd, job của trợ lý. Job có thật mà không có phiếu, hay phiếu còn mà job đã mất, đều phải lộ ra.</li>
+</ol>
+<p>Mỗi cảnh báo nên có hình dạng như ảnh dưới: một thẻ cho lỗi, một thẻ cho trễ, một thẻ cho đã ổn lại.</p>
+<figure><img src="anh/the-canh-bao-mo-phong.jpg" alt="Ba thẻ cảnh báo mô phỏng: Lỗi, Trễ (không chạy), Đã ổn lại, với tên job giả" loading="lazy"><figcaption>Ảnh mô phỏng: tên job là tên giả, số liệu minh họa. Ba trạng thái một thẻ cảnh báo cần có.</figcaption></figure>
+
+<h3>Cách bảo trì</h3>
+<p>Bảy việc dưới đây là cái chúng mình rút ra. Một vài việc đã có sẵn trong quy trình làm job của chúng mình, vài việc là phần đang làm thêm. Chúng mình đánh dấu ở từng dòng.</p>
+<ol>
+<li><strong>Một sổ job duy nhất.</strong> Mọi bảng đọc cùng một sổ và cùng một hàm tính trạng thái, nên hết cảnh hai bảng ra hai số khác nhau. Sổ job đã có. Việc dùng chung một hàm là đề xuất, đang làm.</li>
+<li><strong>Mỗi job một phiếu.</strong> Phiếu tám dòng ở phần 2, thêm các trường mới như ngày xem lại, thời gian chờ thêm (grace) và cách kiểm đầu ra thật. Phiếu đã có. Các trường mới là đề xuất.</li>
+<li><strong>Chạy thử thật.</strong> Đây là bước &quot;Test&quot; và &quot;Go-live&quot;. Chạy một lần, mở file ra xem có dữ liệu thật không, rồi cố ý làm hỏng một điều kiện để xem cảnh báo có tới nơi không. Chỉ nhìn mã thoát bằng 0 là chưa đủ: một cuộc thảo luận trên Hacker News (mục 46830325) cũng nói đúng ý này, nên kiểm thêm kích thước file, số dòng, tiêu đề. Chạy thử thật đã nằm trong quy trình. Kiểm kết quả thật cho từng job quan trọng là đề xuất.</li>
+<li><strong>Báo lỗi về một nơi.</strong> Mọi lỗi đi về một kênh chung, không rải mỗi job một nơi. Việc này chúng mình đã làm.</li>
+<li><strong>Ngưỡng lỗi liên tiếp.</strong> Lỗi một lần thoáng qua thì chưa cần báo đỏ. Gatus, một công cụ khác, có sẵn tùy chọn <code>failure-threshold</code> (mặc định 3 lần) và <code>success-threshold</code> (mặc định 2 lần). Healthchecks thì không có sẵn: người dùng trên trang góp ý của họ (mục số 525) tự đếm ở phía job rồi mới báo. Đề xuất của chúng mình: job chạy dày (từ một lượt mỗi giờ trở lên) chỉ báo khi lỗi hai lượt liền, job một lượt mỗi ngày thì báo ngay. Một chi tiết quan trọng rút từ chính lỗi của chúng mình: <strong>số lần lỗi phải lưu riêng, không đếm bằng lịch sử của dashboard</strong>. Healthchecks tự host mặc định chỉ giữ 100 ping gần nhất mỗi check, và có người tăng lên 40.000 thì giao diện chậm (mục số 1023). Giữ một tệp đếm riêng, nhỏ và bền, là cách an toàn hơn.</li>
+<li><strong>Báo &quot;đã ổn lại&quot;.</strong> Khi job hết lỗi thì gửi đúng một tin, rồi thôi. Gatus có <code>send-on-resolved</code> cho việc này. Tin đỏ không bao giờ có tin xanh đi kèm thì người đọc sẽ không biết lúc nào mới được yên tâm. Đề xuất, chưa làm.</li>
+<li><strong>Người gác ở bên ngoài.</strong> Nếu bộ giám sát chạy trên cùng cái máy với job, máy chết thì cả hai cùng im. Mẫu &quot;Watchdog&quot; của Prometheus xử lý bằng cách cho một cảnh báo luôn luôn bật, gửi ra một dịch vụ ngoài, và dịch vụ ngoài báo khi tin ngừng đến. Chúng mình định mượn ý đó với một check duy nhất trên gói miễn phí của Healthchecks, chỉ nhận một ping rỗng, không gửi dữ liệu gì. Việc này cần chủ dự án tạo một tài khoản, nên cũng đang chờ duyệt.</li>
+</ol>
+<p>Ngoài bảy việc trên là <strong>rà soát hằng tuần</strong>, chừng mười lăm phút mỗi tuần: xem job nào hay lỗi, job nào dừng quá hạn mà chưa ghi lý do, sổ có lệch thật không, đĩa và log có đầy không. Lưu ý trung thực: các tài liệu chúng mình đọc không có nguồn kiểm chứng nào cho nhịp rà soát tuần hay tháng này. Nó là cách làm chúng mình đề xuất, không phải thực hành chuẩn đã được kiểm chứng.</p>
+<p>Về tự sửa, chúng mình chia hai nhóm. Việc đơn giản, có sao lưu và có cầu chì giới hạn số lần mỗi đêm thì để máy tự làm, ví dụ ghi phiếu đóng cho job một lần đã chạy xong, hoặc gỡ hẹn giờ quá hạn. Việc sửa code job, đóng hay xóa job đang dùng, đổi lịch hay đổi cấu hình thì luôn cần người duyệt.</p>
+<p>Còn một chuyện nữa: hiện chúng mình đang chọn cách tự làm gọn trên nền cũ (một phương án), chứ chưa cài Healthchecks hay Gatus. Có hai phương án khác dùng công cụ có sẵn, và nếu sau một tháng cách tự làm vẫn ồn hoặc vẫn lệch thì chúng mình sẽ chuyển. Đề xuất này đã gửi cho chủ dự án và đang chờ duyệt.</p>
+
+<h3>Checklist cho các bạn tự làm</h3>
+<p>Các bạn không cần cài gì cả. Chép checklist này vào một ghi chú, rồi đi qua từng job của mình:</p>
+<ol>
+<li>Liệt kê mọi job đang có, ở cả ba nơi: crontab, launchd (hoặc trình hẹn giờ của hệ điều hành các bạn dùng) và trình hẹn giờ của công cụ AI.</li>
+<li>Mỗi job một phiếu: việc gì, lịch nào, kết quả gửi đâu, lỗi gửi đâu, cách biết nó đã làm xong.</li>
+<li>Ghi tên người chịu trách nhiệm cho từng job. Một job không có chủ thì sẽ thành mồ côi.</li>
+<li>Chạy thử thật một lần và mở kết quả ra đọc. Cố ý làm hỏng một điều kiện để xem cảnh báo có tới không.</li>
+<li>Gom lỗi về một nơi duy nhất.</li>
+<li>Đặt ngưỡng lỗi liên tiếp, và ghi lại số lần lỗi vào một tệp riêng, không dựa vào lịch sử của công cụ.</li>
+<li>Thêm một dead-man switch: job báo khi xong, thiếu báo thì có người hay tin.</li>
+<li>Báo &quot;đã ổn lại&quot; đúng một lần khi hết lỗi.</li>
+<li>Job nào dừng thì ghi lý do và ngày xem lại.</li>
+<li>Mỗi tuần mười lăm phút: đóng job chạy dày mà không ai đọc, đóng job trùng việc, đóng job chỉ sinh tin ồn. Rồi so sổ với thực tế.</li>
+</ol>
+<p>Nếu các bạn thích nhờ AI soạn phiếu, đây là lời nhờ mẫu để dán vào bản web miễn phí của ChatGPT, Claude hoặc Gemini:</p>
+<pre>Mình có một danh sách job tự động (dán danh sách vào đây).
+Hãy lập cho mỗi job một phiếu gồm: việc gì, lịch chạy, kết quả gửi đâu,
+lỗi gửi đâu, cách kiểm tra đã làm xong, người chịu trách nhiệm.
+Sau đó chỉ ra những job chạy dày mà có thể không ai đọc kết quả,
+những job có vẻ trùng việc nhau, và job nào thiếu thông tin.
+Không tự xóa gì cả, chỉ liệt kê để mình quyết định.</pre>
+<p>Bản miễn phí đôi khi trả lời chưa ổn định, nên các bạn hãy đọc lại danh sách AI trả về trước khi làm theo.</p>
+
+<h2>6. Làm phần mềm hóa ra cũng lắm chông gai</h2>
+<p>Cứ tưởng bảo AI viết một dòng cron là xong chuyện. Hóa ra làm phần mềm cũng lắm chông gai: viết xong mới chỉ là một nửa, nửa còn lại là ngồi nuôi nó, nhớ nó, và thỉnh thoảng đóng cửa tiễn nó đi. Chúng mình tự dựng hệ giám sát để theo dõi job, rồi phát hiện hệ giám sát cũng là một đống job cần được theo dõi. Vòng lặp này nghe hơi buồn cười, nhưng đúng là vậy.</p>
+<figure><img src="anh/vong-doi-job.jpg" alt="Vòng đời một job: tạo, nhiều lên, hỏng, tắt bớt, giám sát, rồi quay lại bước hỏng" loading="lazy"><figcaption>Vòng đời một job: tạo, nhiều lên, hỏng, tắt bớt, giám sát. Số liệu lấy từ sổ job ngày 09/12.</figcaption></figure>
+<p>Bài học chúng mình giữ lại: <strong>tạo job thì dễ, nuôi job mới khó</strong>. Job nào cũng cần bốn thứ: một tờ phiếu (spec), một người chủ, một cách kiểm đã chạy đúng, và một ngày xem lại. Thiếu một trong bốn, job đó sớm muộn cũng thành mồ côi.</p>
+<p>Chúng mình xếp việc này vào quy trình năm bước Spec, Review, Dev, Test, Go-live mà đội đã dùng cho mọi việc khác. Job cũng chỉ là một sản phẩm nhỏ, và nó cũng cần được đối xử như sản phẩm. Muốn xem toàn bộ quy trình đó, các bạn mở <a href="../doi-ai-50k/">Đội AI 50k</a>. Muốn xem phía bên kia, một trang dashboard cho cả đội bot, các bạn đọc <a href="../dashboard-doi-ai/">bài Dashboard</a>. Bài Dashboard kể trang đó trông thế nào và dựng ra sao, còn bài này tập trung vào chuyện nuôi những job nằm phía sau nó.</p>
+
+<h2>Nguồn bên ngoài chúng mình đã mở đọc</h2>
+<ul>
+<li>Healthchecks (BSD-3-Clause), tài liệu về dead-man switch, ba trạng thái và grace time: <a href="https://healthchecks.io/docs/">healthchecks.io/docs</a>.</li>
+<li>Healthchecks tự host, mặc định giữ 100 ping mỗi check: <a href="https://healthchecks.io/docs/self_hosted/">healthchecks.io/docs/self_hosted</a>.</li>
+<li>Yêu cầu &quot;báo sau N lần lỗi&quot; của người dùng Healthchecks: <a href="https://github.com/healthchecks/healthchecks/issues/525">issue 525</a>. Ping log limit 40.000 làm chậm: <a href="https://github.com/healthchecks/healthchecks/issues/1023">issue 1023</a>.</li>
+<li>Gatus, các tùy chọn <code>failure-threshold</code>, <code>success-threshold</code>, <code>send-on-resolved</code>: <a href="https://github.com/TwiN/gatus">github.com/TwiN/gatus</a>.</li>
+<li>Gói miễn phí của Healthchecks: <a href="https://healthchecks.io/pricing/">healthchecks.io/pricing</a>.</li>
+<li>Mẫu Watchdog của Prometheus: <a href="https://training.promlabs.com/training/monitoring-and-debugging-prometheus/metrics-based-meta-monitoring/end-to-end-watchdog-alerts">training.promlabs.com</a>.</li>
+<li>Thảo luận về job chạy xong nhưng cho kết quả sai: <a href="https://news.ycombinator.com/item?id=46830325">Hacker News 46830325</a>.</li>
+</ul>
+
+<h2>Các bạn đang có một đống job chưa ai nhớ?</h2>
+<p>Follow chúng mình trên Threads và inbox, hoặc để lại số Zalo, chúng mình nhắn lại tư vấn chuyên sâu và lộ trình riêng cho vấn đề của các bạn.</p>
+<div class="box ok">
+<a class="cta" href="https://docs.google.com/forms/d/e/1FAIpQLSfOIOlyGcQS3QS79r0rfY3Z9z23K8s3UH71CaKuLEWuSJI1Qw/viewform">Để lại Zalo</a>
+<a class="cta alt" href="https://www.threads.com/@aiforfun2810/">Follow trên Threads</a>
+<p class="small">Muốn tự thử trước? Xem <a href="../doi-ai-50k/">hướng dẫn dựng đội AI với 50.000đ</a>.</p>
+</div>
+<p class="small">Cập nhật 09/12/2026.</p>
+</main>
+<footer>linhnlm · <a href="../">Lazy AI Guide</a> · <a href="https://github.com/linhnlm2810/lazy-ai-guide">GitHub</a></footer>
+</body>
+</html>
