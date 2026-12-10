@@ -5,7 +5,7 @@ nav.lag-nav{position:sticky;top:0;z-index:30;display:flex;align-items:center;fle
 .lag-nav .lag-brand{margin-right:auto;font-size:16px;font-weight:800;white-space:nowrap}
 .lag-nav .lag-start,.lag-toggle{background:#ffe600;border:2px solid #000;border-radius:4px;box-shadow:3px 3px #000}
 #lag-menu{display:flex;gap:8px;flex-wrap:wrap}
-.lag-toggle{font:inherit;padding:5px 10px;cursor:pointer}
+.lag-toggle{box-shadow:none;font:inherit;padding:5px 10px;cursor:pointer}
 .lag-mobile{display:none}
 .lag-nav a:focus-visible,button:focus-visible,input:focus-visible,.lag-topics a:focus-visible{outline:3px solid #000;outline-offset:3px}
 .lag-topics{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
@@ -42,3 +42,6 @@ body:has(.lag-catalogue){margin:0;background:#ff90e8;color:#000;font:16px/1.65 I
 @media(min-width:701px){.lag-toggle{display:none}}
 
 .lag-list,.lag-next,.lag-topics a[id]{scroll-margin-top:90px}
+
+.lag-toggle:focus:not(:focus-visible){outline:none}
+.lag-page-status{align-self:center}

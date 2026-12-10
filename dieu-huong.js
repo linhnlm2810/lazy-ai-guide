@@ -24,8 +24,9 @@
       const count=Math.ceil(matches.length/8);page=Math.min(page,Math.max(1,count));
       const visible=new Set(matches.slice((page-1)*8,page*8));items.forEach(item=>item.hidden=!visible.has(item));
       filters.forEach(a=>{if(a.dataset.filter===valid)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});
-      const result=document.querySelector('.lag-results');if(catalogue&&result)result.textContent=String(matches.length);
+      const result=document.querySelector('.lag-results');if(catalogue&&result)result.textContent=`${matches.length} bài · Trang ${page}/${Math.max(1,count)}`;
       pager.replaceChildren();
+      if(!catalogue){const status=document.createElement('span');status.className='lag-page-status';status.setAttribute('aria-live','polite');status.textContent=`Trang ${page}/${Math.max(1,count)}`;pager.append(status);}
       function button(label,target,disabled,current=false){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;if(current)b.setAttribute('aria-current','page');b.addEventListener('click',()=>{page=target;render(true);list.scrollIntoView({block:'start'});});pager.append(b);}
       if(count>1){button('Trang trước',page-1,page===1);for(let i=1;i<=count;i++)button(String(i),i,false,i===page);button('Trang sau',page+1,page===count);}
       if(update){const url=new URL(location.href);url.searchParams.set(catalogue?'page':'latest',String(page));history.replaceState(null,'',url);}
